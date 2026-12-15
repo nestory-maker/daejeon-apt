@@ -620,7 +620,7 @@ function RBH(b){const e=x=>esc(String(x));
  if(b.t==='gantt')return (b.sub?'<div class="rm">'+e(b.sub)+'</div>':'')+'<div style="overflow-x:auto"><div class="rg" style="grid-template-columns:92px repeat('+b.years.length+',minmax(34px,1fr))"><span></span>'+b.years.map(y=>'<span class="ry">'+y+'년</span>').join('')+b.rows.map(r=>'<span class="rgl">'+e(r[0])+'</span>'+b.years.map(y=>'<span class="rc'+(y>=r[1]&&y<=r[2]?' '+r[3]:'')+'"></span>').join('')).join('')+'</div></div><div class="rlg2">'+b.legend.map(l=>'<span><i class="'+l[0]+'"></i>'+e(l[1])+'</span>').join('')+'</div>';
  return ''}
 function RSEC(s){return '<details class="rsec"'+(s.open?' open':'')+'><summary>'+esc(s.h)+'</summary><div class="rsb">'+s.b.map(RBH).join('')+'</div></details>'}
-const RDPO={"서구/도마동/재개발":{"1구역":[63.8,20.8,0],"2구역":[84.6,37.1,0],"3구역":[55.5,40.2,0],"4구역":[43,65.3,0],"5구역":[46.6,81.6,0],"6-1구역":[40.8,97.7,0],"16구역":[34.7,36.3,1],"13구역":[24.3,80.2,1],"11구역":[85.5,59.7,1],"12구역":[62.2,75.5,1],"15구역":[13.6,79.3,0]}};
+const RDPO={"서구/도마동/재개발":{"1구역":[63.8,20.8,0],"2구역":[84.6,37.1,0],"3구역":[55.5,40.2,0],"4구역":[43,65.3,0],"5구역":[46.6,81.6,0],"6-1구역":[40.8,97.7,0],"16구역":[13.6,79.3,0],"13구역":[24.3,80.2,1],"11구역":[85.5,59.7,1],"12구역":[62.2,75.5,1],"15구역":[34.7,36.3,1]}};
 function renderRedev(g,d,RD){
  const key=g.name+'/'+d.name+'/재개발',PO=loadPO(key);
  try{if(!localStorage.getItem('rdmig1')){['11구역','12구역','13구역','15구역'].forEach(z=>{if(PO[z]&&!PO[z][2])PO[z][2]=1});savePO(key,PO);localStorage.setItem('rdmig1','1')}}catch(e){}
