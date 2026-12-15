@@ -381,7 +381,9 @@ const NS={db:null,uid:null,ready:false,notes:{}},SV={};
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function h53(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
 const nkey=(g,d,c)=>'n_'+h53(g+'|'+d+'|'+c).toString(36);
-function loadLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('note:')){const id=k.slice(5);if(!NS.notes[id]){try{NS.notes[id]=JSON.parse(localStorage.getItem(k))}catch(e){}}}}}catch(e){}}
+function loadLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('note:')){const id=k.slice(5);if(!NS.notes[id]||(!NS.db&&SITE.t[id]!=null&&(+localStorage.getItem('mt:'+id)||0)>SITE.t[id])){try{NS.notes[id]=JSON.parse(localStorage.getItem(k))}catch(e){}}}}}catch(e){}}
+const SITE={t:{}};
+async function loadSite(){try{const r=await fetch('site.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();SITE.t=j.t||{};Object.entries(j.notes||{}).forEach(([k,v])=>{if(v)NS.notes[k]=v})}catch(e){}}
 async function initDB(){
  try{
   if(window.claude&&window.claude.use){
@@ -395,6 +397,7 @@ async function initDB(){
    }
   }
  }catch(e){}
+ if(!NS.db)await loadSite();
  loadLocal();NS.ready=true;poAutoPush();poSubscribe();if(!S.hashDone)S.hashDone=applyHash();
  const a=document.activeElement;if(!a||!a.closest||!a.closest('#nt'))render();
 }
@@ -403,7 +406,7 @@ async function flush(key){const s=SV[key];if(s.busy){s.again=true;return}s.busy=
  try{do{s.again=false;await NS.db.collection('data/users/'+NS.uid).doc(key).set(JSON.parse(JSON.stringify(NS.notes[key])))}while(s.again);setStat('저장됨 ✓')}
  catch(e){setStat('서버 저장 실패'+(e&&e.code?' ('+e.code+')':'')+' · 이 브라우저에는 저장됨')}
  s.busy=false}
-function saveNote(key,n){NS.notes[key]=n;try{localStorage.setItem('note:'+key,JSON.stringify(n))}catch(e){}setStat('저장 중…');const s=SV[key]=SV[key]||{};clearTimeout(s.t);s.t=setTimeout(()=>{if(NS.db)flush(key);else setStat('저장됨 ✓ (이 브라우저)')},600)}
+function saveNote(key,n){NS.notes[key]=n;try{localStorage.setItem('note:'+key,JSON.stringify(n));localStorage.setItem('mt:'+key,String(Date.now()))}catch(e){}setStat('저장 중…');const s=SV[key]=SV[key]||{};clearTimeout(s.t);s.t=setTimeout(()=>{if(NS.db)flush(key);else setStat('저장됨 ✓ (이 브라우저)')},600)}
 function lcOf(gn,dn,cn){const n=NS.notes[nkey(gn,dn,cn)];return n?(n.listings||[]).length:0}
 function nestSVG(c){const t=c==null?'':String(c),fs=t.length<=2?12:t.length===3?10:8.5;return '<svg class="nest" viewBox="0 0 48 44" aria-hidden="true"><path class="hf" d="M11.5 15.5 24 5.5 36.5 15.5V31h-25z"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18.5 24 4.5l17.5 14"/><path d="M11.5 15V30.5M36.5 15V30.5"/><path d="M4.5 30.5Q24 25.5 43.5 30.5"/><path d="M6 34Q24 41 42 32"/><path d="M9 30.5Q18 41 33 40.5"/><path d="M39 30.5Q30 41 15 40.5"/><path d="M12 39Q24 44.5 36 38.5"/></g>'+(t?'<text x="24" y="'+(20.5+fs*0.36).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'">'+t+'</text>':'')+'</svg>'}
 function nbOf(gn,dn,cn){const n=NS.notes[nkey(gn,dn,cn)];if(!n)return '';const L=(n.listings||[]).length;return L?'매물'+L:((n.visit||n.rating||n.pros||n.cons||n.around||n.memo||(n.poi||[]).length)?'📝':'')}
@@ -677,4 +680,40 @@ render();
 initDB();
 loadRent();
 window.addEventListener('hashchange',()=>{S.hashDone=applyHash()});
-</script></body></html>
+</script>
+<div id="adm-b" title="관리자" style="position:fixed;right:14px;bottom:14px;z-index:9999;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #d9cfb8;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none">⚙</div>
+<div id="adm-p" style="display:none;position:fixed;right:14px;bottom:66px;z-index:9999;width:min(320px,calc(100vw - 28px));background:#fff;border:1px solid #d9cfb8;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:14px;font-size:14px;line-height:1.5;color:#3a3326"></div>
+<script>
+(function(){
+const OWNER='nestory-maker',REPO='daejeon-apt',BR='main',PATH='site.json';
+const P=document.getElementById('adm-p'),B=document.getElementById('adm-b');
+const tok=()=>{try{return localStorage.getItem('gh_token')||''}catch(e){return ''}};
+const btn='display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #b9a77f;background:#f6f1e6;font-size:14px;cursor:pointer';
+const pub=()=>{const out={},t={},now=Date.now();
+ Object.entries(NS.notes).forEach(([k,v])=>{if(!v)return;
+  if(k==='pins_v1'||v.zone){const c=JSON.parse(JSON.stringify(v));
+   if(Array.isArray(c.log))c.log.forEach(e=>{e.photos=[]});if(c.photos)c.photos=[];
+   out[k]=c;t[k]=now}});
+ return {v:1,saved:new Date(now).toISOString(),t,notes:out}};
+const b64=s=>{const u=new TextEncoder().encode(s);let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(r)};
+async function save(){const st=document.getElementById('adm-s');st.textContent='사이트에 저장 중…';
+ const H={'Authorization':'Bearer '+tok(),'Accept':'application/vnd.github+json'};
+ const url='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
+ try{let sha;const g=await fetch(url+'?ref='+BR+'&v='+Date.now(),{headers:H,cache:'no-store'});
+  if(g.status===401||g.status===403)throw new Error('토큰이 맞지 않거나 권한이 없어요');
+  if(g.ok)sha=(await g.json()).sha;
+  const d=pub();const n=Object.keys(d.notes).length;
+  const r=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'사이트에서 저장 ('+n+'개 항목)',content:b64(JSON.stringify(d)),branch:BR,sha})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error((e.message||('오류 '+r.status)))}
+  SITE.t=d.t;st.innerHTML='✓ 저장 완료 ('+n+'개 항목). 1~2분 뒤 모든 사람에게 보여요.<br><small>사진은 이 기기에만 남고 사이트에는 올라가지 않아요.</small>'}
+ catch(e){st.textContent='저장 실패: '+e.message}}
+function draw(){const has=!!tok();
+ P.innerHTML='<b>관리자</b>'+(has?
+  '<p style="margin:6px 0 0">핀 위치와 재개발 구역 기록을 고친 뒤 아래 버튼을 누르면 모든 사람에게 반영돼요.</p><button id="adm-save" style="'+btn+';background:#2F7D3A;color:#fff;border-color:#2F7D3A;font-weight:700">사이트에 저장</button><div id="adm-s" style="margin-top:8px;font-size:13px"></div><button id="adm-out" style="'+btn+';font-size:12px;padding:6px">이 기기에서 토큰 지우기</button>'
+  :'<p style="margin:6px 0 0">GitHub 토큰을 붙여 넣으면 이 기기에서 사이트에 저장할 수 있어요. 토큰은 이 기기 브라우저에만 저장돼요.</p><input id="adm-t" type="password" placeholder="github_pat_…" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:8px;padding:9px;border:1px solid #d9cfb8;border-radius:8px;font-size:14px"><button id="adm-ok" style="'+btn+'">토큰 저장</button>');
+ if(has){document.getElementById('adm-save').onclick=save;document.getElementById('adm-out').onclick=()=>{try{localStorage.removeItem('gh_token')}catch(e){}draw()}}
+ else document.getElementById('adm-ok').onclick=()=>{const v=document.getElementById('adm-t').value.trim();if(!v)return;try{localStorage.setItem('gh_token',v)}catch(e){}draw()}}
+B.onclick=()=>{if(P.style.display==='none'){draw();P.style.display='block'}else P.style.display='none'};
+})();
+</script>
+</body></html>
