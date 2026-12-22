@@ -716,4 +716,197 @@ function draw(){const has=!!tok();
 B.onclick=()=>{if(P.style.display==='none'){draw();P.style.display='block'}else P.style.display='none'};
 })();
 </script>
+
+<!-- ===== 상담 계산기 (추가 기능) ===== -->
+<style>
+#vw{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+body.cxon .srch,body.cxon #crumb,body.cxon main,body.cxon #tabs,body.cxon #modes{display:none!important}
+#cview{display:none;max-width:1280px;margin:auto;padding:12px 20px 40px}
+body.cxon #cview{display:block}
+@media(max-width:860px){#cview{padding:10px 12px 28px}}
+.cxg{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.cxg{grid-template-columns:minmax(0,1fr)}}
+.cxr{display:flex;flex-direction:column;gap:14px}
+#cview h2{font-size:19px;margin:0 0 8px;color:var(--tand)}
+#cview fieldset{border:0;margin:0 0 10px;padding:0}
+#cview legend{font-family:'Noto Serif KR',serif;font-weight:600;font-size:16px;color:var(--tand);margin-bottom:2px}
+#cview label{display:block;font-size:12.5px;color:var(--mute);margin:8px 0 3px}
+.cxi{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 4px}
+.cxi:focus-within{border-color:var(--tand)}
+.cxi input,.cxi select{flex:1;width:100%;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:8px 10px;min-height:42px;outline:0}
+.cxi span{padding:0 10px;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.cx2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cxck{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.cxck input{width:18px;height:18px;accent-color:var(--c1)}
+.cxh{font-size:12px;color:var(--mute);margin:3px 6px 0}
+#cxHead{font-family:'Noto Serif KR',serif;font-size:clamp(21px,3.6vw,28px);color:var(--tand);margin:0}
+#cxHead b{color:var(--c1)}
+#cxSub{color:var(--mute);font-size:13.5px;margin:4px 0 0}
+.cxk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:520px){.cxk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cxk div:first-child{grid-column:1/-1}}
+.cxk div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.cxk b{display:block;font-family:'Noto Serif KR',serif;font-size:22px;color:var(--ink)}
+.cxk small{color:var(--mute);font-size:12.5px}
+.cxb .r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:13.5px;margin:7px 0}
+.cxb .t{height:20px;background:var(--soft);border-radius:999px;overflow:hidden}
+.cxb .t i{display:block;height:100%;background:#e9b88a;border-radius:999px}
+.cxb .r.on .t i{background:var(--c1)}.cxb .r.on span:first-child{color:var(--c1);font-weight:700}
+.cxb .v{text-align:end}
+.cxf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 8px}
+.cxf .cxi{flex:1 1 120px}
+.cxt{width:100%;border-collapse:collapse;font-size:13.5px}
+.cxt th,.cxt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.cxt th{background:var(--soft);font-size:12.5px;font-weight:700}
+.cxt td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cxt tr.ok td{background:#fbf6e4}
+.cxok{color:var(--c1);font-weight:700}.cxno{color:#b5412a;font-weight:700}
+.cxt a{color:var(--tand);cursor:pointer;text-decoration:underline;text-decoration-color:var(--tan);text-underline-offset:3px}
+@media(max-width:600px){.cxt thead{display:none}.cxt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.cxt td{border:0;padding:2px 0 2px 6em}.cxt td::before{content:attr(data-l);float:left;width:5.6em;margin-left:-6em;color:var(--mute)}.cxt td:first-child{padding-left:0;font-weight:700}.cxt td:first-child::before{display:none}.cxt td.n{text-align:start}}
+.cxt td.cxe{font-weight:400!important;padding-left:0!important;white-space:normal}.cxt td.cxe::before{display:none}
+.cxtips{margin:0;padding-left:18px}.cxtips li{margin:5px 0}
+#cview details{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 6px 20px;padding:14px 16px}
+#cview summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weight:600;color:var(--tand);font-size:16px}
+.cxc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
+.cxc div{background:var(--soft);border-radius:14px;padding:12px}
+.cxc b{color:var(--tand)}.cxc p{margin:4px 0;font-size:13.5px}
+.cxc code{display:block;background:#fff;border-radius:8px;padding:6px 8px;margin:6px 0;font:12.5px 'Noto Sans KR',sans-serif}
+</style>
+<section id="cview" aria-label="상담 계산기">
+ <div class="cxg">
+  <form id="cxf" class="card" autocomplete="off" onsubmit="return false">
+   <fieldset><legend>손님 상황</legend>
+    <div class="cx2">
+     <div><label for="cx_cash">보유 현금</label><div class="cxi"><input id="cx_cash" type="number" inputmode="numeric" value="16000"><span>만원</span></div></div>
+     <div><label for="cx_inc">연소득 (세전 합산)</label><div class="cxi"><input id="cx_inc" type="number" inputmode="numeric" value="7000"><span>만원</span></div></div>
+    </div>
+    <label for="cx_debt">기존 대출 연 상환액</label><div class="cxi"><input id="cx_debt" type="number" inputmode="numeric" value="0"><span>만원/년</span></div>
+    <p class="cxh">예: 신용대출 2,000만원(5%, 5년) ≈ 연 453만원</p>
+    <label for="cx_cap">월 상환 희망 한도</label><div class="cxi"><input id="cx_cap" type="number" inputmode="numeric" value="200"><span>만원/월</span></div>
+    <div class="cx2">
+     <div><label for="cx_home">주택 보유</label><div class="cxi"><select id="cx_home"><option value="0">무주택</option><option value="1">1주택 (처분 예정)</option><option value="2">1주택 (유지)</option></select></div></div>
+     <div><label for="cx_kid">막내 자녀</label><div class="cxi"><select id="cx_kid"><option value="-1">없음</option><option value="0">2세 미만</option><option value="3" selected>2~6세</option><option value="7">초등</option><option value="13">중학생 이상</option></select></div></div>
+    </div>
+    <div class="cx2">
+     <div><label for="cx_kids">자녀 수</label><div class="cxi"><input id="cx_kids" type="number" inputmode="numeric" value="1"><span>명</span></div></div>
+     <div><label for="cx_wed">혼인 기간</label><div class="cxi"><select id="cx_wed"><option value="0">미혼</option><option value="7" selected>7년 이내</option><option value="99">7년 초과</option></select></div></div>
+    </div>
+    <label class="cxck"><input id="cx_first" type="checkbox" checked> 세대원 모두 무주택 이력 (생애최초)</label>
+   </fieldset>
+   <fieldset><legend>대출 조건</legend>
+    <div class="cx2">
+     <div><label for="cx_rate">금리</label><div class="cxi"><input id="cx_rate" type="number" step="0.05" value="5.0"><span>%</span></div></div>
+     <div><label for="cx_yrs">기간</label><div class="cxi"><input id="cx_yrs" type="number" value="30"><span>년</span></div></div>
+     <div><label for="cx_ltv">LTV</label><div class="cxi"><input id="cx_ltv" type="number" value="70"><span>%</span></div></div>
+     <div><label for="cx_dsr">DSR</label><div class="cxi"><input id="cx_dsr" type="number" value="40"><span>%</span></div></div>
+     <div><label for="cx_st">스트레스 가산</label><div class="cxi"><input id="cx_st" type="number" step="0.05" value="0.75"><span>%p</span></div></div>
+     <div><label for="cx_etc">이사·등기 등</label><div class="cxi"><input id="cx_etc" type="number" value="300"><span>만원</span></div></div>
+    </div>
+   </fieldset>
+   <div class="chips"><button type="button" class="tab on" id="cx_copy">상담 메모 복사</button><button type="button" class="tab" id="cx_reset">예시로 되돌리기</button></div>
+   <p class="cxh" id="cx_msg" aria-live="polite"></p>
+  </form>
+  <div class="cxr" aria-live="polite">
+   <div class="card"><p id="cxHead"></p><p id="cxSub"></p>
+    <div class="cxk"><div><b id="cxMax"></b><small>살 수 있는 최대 집값</small></div><div><b id="cxLoan"></b><small>그때 대출</small></div><div><b id="cxPay"></b><small>월 상환액</small></div></div>
+   </div>
+   <div class="card"><h2>대출 한도 · 세 기준 중 가장 낮은 값</h2><div class="cxb" id="cxBars"></div><p class="cxh" id="cxWhy"></p></div>
+   <div class="card"><h2>등록 매물 중 맞는 것</h2>
+    <p class="cxh" style="margin:0 0 8px">단지별 임장 노트에 적은 매매 매물(호가)을 손님 예산으로 판정합니다.</p>
+    <div style="overflow-x:auto"><table class="cxt" id="cxL"><thead><tr><th>매물</th><th>면적·층</th><th class="n">호가</th><th class="n">실거래 대비</th><th class="n">필요 대출</th><th class="n">월 상환</th><th>판정</th></tr></thead><tbody></tbody></table></div>
+   </div>
+   <div class="card"><h2>예산 근처 단지 · 최근 6개월 실거래</h2>
+    <div class="cxf">
+     <div class="cxi"><select id="cx_gu" aria-label="구"><option value="all">서구+유성구</option></select></div>
+     <div class="cxi"><select id="cx_ar" aria-label="면적대"><option value="84" selected>84㎡대 (80~90)</option><option value="74">74㎡대 (70~80)</option><option value="59">59㎡대 (55~65)</option><option value="all">전체 면적</option></select></div>
+     <div class="cxi"><input id="cx_dong" placeholder="동 이름 (예: 정림, 도마, 도안)" aria-label="동 이름으로 거르기"></div>
+    </div>
+    <div style="overflow-x:auto"><table class="cxt" id="cxC"><thead><tr><th>단지</th><th class="n">평균 거래가</th><th class="n">거래</th><th class="n">필요 대출</th><th class="n">월 상환</th><th>판정</th></tr></thead><tbody></tbody></table></div>
+    <p class="cxh" id="cxCn"></p>
+   </div>
+   <div class="card"><h2>청약 · 정책대출 체크</h2><ul class="cxtips" id="cxTips"></ul></div>
+   <details><summary>계산 원리 보기</summary>
+    <div class="cxc">
+     <div><b>① LTV · 집값 기준</b><p>집값의 몇 %까지 빌려주는지. 소득과 무관하게 담보만 봅니다. 대전(비규제) 일반 70%.</p><code>5억 × 70% = 3억 5,000만</code><p>은행은 KB시세·감정가로 보므로 실제로는 조금 낮을 수 있습니다.</p></div>
+     <div><b>② DSR · 소득 기준</b><p>모든 대출의 1년 원리금 ≤ 연소득 × 40%. 신용대출·할부 포함, 갚으면 한도가 늘어납니다.</p><code>7,000만 × 40% = 연 2,800만 (월 233만)</code></div>
+     <div><b>스트레스 DSR</b><p>DSR 계산 때만 실제 금리에 가산금리를 더해 한도를 보수적으로 봅니다. 실제 이자는 그대로.</p><code>5.0% + 0.75%p = 5.75%로 계산</code></div>
+     <div><b>③ 월 상환 한도</b><p>규제와 별개로 손님이 매달 낼 수 있는 금액.</p><code>월 200만 · 5% · 30년 → 약 3억 7,256만</code></div>
+     <div><b>원리금균등</b><p>매달 같은 금액. 기간이 길면 월 부담은 줄고 총이자는 늘어납니다.</p><code>3억 · 5% · 30년 → 월 약 161만 / 40년 → 145만</code></div>
+     <div><b>④ 부대비용</b><p>취득세(6억 이하 1%, 6~9억 비례, 9억 초과 3%) + 지방교육세 10%, 중개보수 상한 0.4%, 이사·등기.</p><code>5억 집 → 약 1,050만 추가</code></div>
+     <div style="grid-column:1/-1"><b>최대 집값 · 상담 포인트</b><p>"현금 + 대출 ≥ 집값 + 부대비용"이 되는 가장 높은 가격을 찾습니다. <b>LTV가 막으면</b> 현금 부족 → 협상·저층·정책대출. <b>DSR이 막으면</b> 빚이 많음 → 신용대출 상환·기간 연장·소득 합산. <b>월 상환이 막으면</b> 가격대를 낮추는 게 맞습니다. 분양은 지금 계약금(5%)만 내고 입주 때 잔금을 주담대로 갈아타므로 따로 봐야 합니다.</p></div>
+    </div>
+   </details>
+   <p class="cxh">참고용 추정입니다. 실제 한도는 은행 심사와 그때의 규제로 정해집니다. 세금·정책대출 자격은 세무사·은행 확인이 필요합니다.</p>
+  </div>
+ </div>
+</section>
+<script>
+{
+const q=i=>document.getElementById(i);
+const IDS=['cash','inc','debt','cap','home','kid','kids','wed','first','rate','yrs','ltv','dsr','st','etc','gu','ar','dong'];
+const hd=document.querySelector('header .hd');
+const nav=document.createElement('div');nav.id='vw';nav.className='tabs';
+nav.innerHTML='<button type="button" class="tab on" data-v="0">실거래 · 매물정보</button><button type="button" class="tab" data-v="1">상담 계산기</button>';
+hd.insertAdjacentElement('afterend',nav);
+function view(v){document.body.classList.toggle('cxon',v===1);nav.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));try{localStorage.setItem('cx:view',v)}catch(e){}if(v===1)calc()}
+nav.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(+b.dataset.v)});
+const GS=window.G_DATA||[];
+q('cx_gu').innerHTML+=GS.map((g,i)=>'<option value="'+i+'">'+esc(g.name)+'</option>').join('');
+const wn=v=>{v=Math.round(v);const s=v<0?'-':'';v=Math.abs(v);const e=Math.floor(v/1e4),m=v%1e4;return s+(e?e+'억'+(m?' '+m.toLocaleString():''):m.toLocaleString()+'만')};
+const pmt=(L,r,n)=>r?L*r/(1-(1+r)**-n):L/n,pv=(P,r,n)=>r?P*(1-(1+r)**-n)/r:P*n;
+const tax=p=>{const e=p/1e4,r=e<=6?1:e<=9?e*2/3-3:3;return{a:p*r/100*1.1,f:p*.004}};
+let last=0;GS.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c=>(c.t||[]).forEach(t=>{if(+t[0]>last)last=+t[0]}))));
+const cut=(()=>{const y=Math.floor(last/1e4),m=Math.floor(last/100)%100,d=new Date(y,m-1-6,1);return d.getFullYear()*1e4+(d.getMonth()+1)*100+1})();
+const band={84:[80,90],74:[70,80],59:[55,65],all:[0,999]};
+function rd(){try{const o=JSON.parse(localStorage.getItem('cx:in')||'{}');IDS.forEach(k=>{const e=q('cx_'+k);if(e&&k in o){if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]}})}catch(e){}}
+function sv(){const o={};IDS.forEach(k=>{const e=q('cx_'+k);o[k]=e.type==='checkbox'?e.checked:e.value});try{localStorage.setItem('cx:in',JSON.stringify(o))}catch(e){}}
+const n=k=>parseFloat(q('cx_'+k).value)||0;
+function core(){
+ const S={cash:n('cash'),inc:n('inc'),debt:n('debt'),cap:n('cap'),r:n('rate')/100,y:n('yrs'),ltv:n('ltv')/100,dsr:n('dsr')/100,st:n('st')/100,etc:n('etc')},N=S.y*12;
+ const dL=pv(Math.max(0,S.inc*S.dsr-S.debt)/12,(S.r+S.st)/12,N),cL=pv(S.cap,S.r/12,N);
+ const loan=p=>Math.min(p*S.ltv,dL,cL),need=p=>{const t=tax(p);return p+t.a+t.f+S.etc};
+ let lo=0,hi=3e5;for(let k=0;k<60;k++){const m=(lo+hi)/2;S.cash+loan(m)>=need(m)?lo=m:hi=m}
+ const max=Math.floor(lo/100)*100,L=[['LTV',max*S.ltv],['DSR',dL],['월 상환 한도',cL]],bind=L.reduce((a,b)=>b[1]<a[1]?b:a);
+ const judge=p=>{const lp=loan(p),short=need(p)-lp-S.cash,used=Math.max(0,Math.min(lp,need(p)-S.cash));return{short,used,pay:pmt(used,S.r/12,N)}};
+ return{S,N,max,loan,need,L,bind,judge};
+}
+function cell(j){return j.short<=0?'<span class="cxok">가능</span> <span class="cxh">여유 '+wn(-j.short)+'</span>':'<span class="cxno">'+wn(j.short)+' 부족</span>'}
+function findIdx(gu,dong,name){for(let gi=0;gi<GS.length;gi++){if(gu&&GS[gi].name!==gu)continue;const ds=GS[gi].dongs;for(let di=0;di<ds.length;di++){if(ds[di].name!==dong)continue;const ci=ds[di].cs.findIndex(c=>c.name===name);if(ci>=0)return[gi,di,ci]}}return null}
+function calc(){
+ const R=core(),S=R.S;sv();
+ q('cxHead').innerHTML='최대 <b>'+wn(R.max)+'</b>까지 살 수 있습니다';
+ q('cxSub').textContent='현금 '+wn(S.cash)+' + 대출 '+wn(R.loan(R.max))+' · 한도를 막는 기준: '+R.bind[0];
+ q('cxMax').textContent=wn(R.max);q('cxLoan').textContent=wn(R.loan(R.max));q('cxPay').textContent=Math.round(pmt(R.loan(R.max),S.r/12,R.N)).toLocaleString()+'만';
+ const top=Math.max(1,...R.L.map(x=>x[1]));
+ q('cxBars').innerHTML=R.L.map(([k,v])=>'<div class="r'+(k===R.bind[0]?' on':'')+'"><span>'+k+'</span><div class="t"><i style="width:'+(v/top*100).toFixed(1)+'%"></i></div><span class="v">'+wn(v)+'</span></div>').join('');
+ const tx=tax(R.max);q('cxWhy').textContent='최대 집값 기준 부대비용: 취득세 등 '+wn(tx.a)+', 중개보수 '+wn(tx.f)+', 기타 '+wn(S.etc);
+ /* 등록 매물 */
+ const LS=[];Object.values(NS.notes||{}).forEach(nt=>(nt&&nt.listings||[]).forEach(l=>{const p=+l.p;if(!p||l.t!=='매매')return;const ix=findIdx(nt.gu,nt.dong,nt.name);let ref=0;if(ix&&+l.a){const c=GS[ix[0]].dongs[ix[1]].cs[ix[2]];const tr=(c.t||[]).filter(t=>!t[5]&&Math.round(t[1])===Math.round(+l.a)).sort((a,b)=>b[0]-a[0]).slice(0,5);if(tr.length)ref=tr.reduce((a,t)=>a+t[2],0)/tr.length}LS.push({nt,l,p,ix,ref,j:R.judge(p)})}));
+ LS.sort((a,b)=>((b.j.short<=0)-(a.j.short<=0))||b.p-a.p);
+ q('cxL').tBodies[0].innerHTML=LS.length?LS.map((x,i)=>'<tr'+(x.j.short<=0?' class="ok"':'')+'><td data-l="매물">'+(x.ix?'<a data-go="'+x.ix.join(',')+'">'+esc(x.nt.name)+'</a>':esc(x.nt.name))+' <span class="cxh">'+esc(x.nt.dong||'')+(x.l.no?' · '+esc(x.l.no):'')+'</span></td><td data-l="면적·층">'+esc(x.l.a||'-')+'㎡ '+esc(x.l.u||'')+'</td><td class="n" data-l="호가">'+wn(x.p)+'</td><td class="n" data-l="실거래 대비">'+(x.ref?((x.p/x.ref-1)*100>=0?'+':'')+((x.p/x.ref-1)*100).toFixed(1)+'%':'-')+'</td><td class="n" data-l="필요 대출">'+wn(x.j.used)+'</td><td class="n" data-l="월 상환">'+Math.round(x.j.pay)+'만</td><td data-l="판정">'+cell(x.j)+'</td></tr>').join(''):'<tr><td colspan="7" class="cxh cxe">아직 등록된 매매 매물이 없습니다. 실거래 화면에서 단지를 눌러 임장 노트의 "매물 정보"에 호가를 적으면 여기에 뜹니다.</td></tr>';
+ /* 단지 후보 */
+ const gu=q('cx_gu').value,[a0,a1]=band[q('cx_ar').value],dq=q('cx_dong').value.trim().replace(/동$/,'');
+ const C=[];GS.forEach((g,gi)=>{if(gu!=='all'&&+gu!==gi)return;g.dongs.forEach((d,di)=>{if(dq&&!d.name.includes(dq))return;d.cs.forEach((c,ci)=>{const tr=(c.t||[]).filter(t=>!t[5]&&+t[0]>=cut&&t[1]>=a0&&t[1]<a1);if(!tr.length)return;const av=tr.reduce((a,t)=>a+t[2],0)/tr.length;C.push({g,d,c,gi,di,ci,av,k:tr.length,j:R.judge(av)})})})});
+ const near=C.filter(x=>x.av<=R.max*1.12&&x.av>=R.max*0.6).sort((a,b)=>b.av-a.av).slice(0,40);
+ q('cxC').tBodies[0].innerHTML=near.length?near.map(x=>'<tr'+(x.j.short<=0?' class="ok"':'')+'><td data-l="단지"><a data-go="'+x.gi+','+x.di+','+x.ci+'">'+esc(x.c.name)+'</a> <span class="cxh">'+esc(x.d.name)+'</span></td><td class="n" data-l="평균 거래가">'+wn(x.av)+'</td><td class="n" data-l="거래">'+x.k+'건</td><td class="n" data-l="필요 대출">'+wn(x.j.used)+'</td><td class="n" data-l="월 상환">'+Math.round(x.j.pay)+'만</td><td data-l="판정">'+cell(x.j)+'</td></tr>').join(''):'<tr><td colspan="6" class="cxh cxe">조건에 맞는 단지가 없습니다. 면적대나 동 이름을 바꿔 보세요.</td></tr>';
+ q('cxCn').textContent='최대 집값의 60~112% 범위 단지만 비싼 순으로 보여 줍니다 ('+near.length+'곳). 기간: '+String(cut).slice(0,4)+'.'+String(cut).slice(4,6)+' 이후 매매, 해제 거래 제외. 단지 이름을 누르면 실거래 화면으로 이동합니다.';
+ /* 체크 */
+ const kid=+q('cx_kid').value,kids=n('kids'),wed=+q('cx_wed').value,home=+q('cx_home').value,T=[];
+ if(home===0){if(kid===0)T.push('2세 미만 자녀 → <b>신생아 특별공급</b>, <b>신생아 특례대출</b> 검토');if(wed===7)T.push('혼인 7년 이내 → <b>신혼부부 특별공급</b> 소득·자산 기준 확인');if(kids>=2)T.push('자녀 2명 이상 → <b>다자녀 특별공급</b> 검토');if(q('cx_first').checked)T.push('생애최초 → <b>생애최초 특별공급</b>(1인 가구는 단지별 확인)과 생애최초 대출 우대 확인');T.push('무주택 → 84㎡ 이하 일반공급 <b>추첨제</b> 비율 확인 (라온프라이빗 60%)');if(S.inc<=8500)T.push('소득 8,500만 이하 → 디딤돌·보금자리론 등 <b>정책대출</b> 금리 비교')}
+ else if(home===1)T.push('처분 예정 1주택 → 일시적 2주택 비과세, 처분조건부 대출 조건 확인');else T.push('1주택 유지 → 특별공급 불가, 취득세 중과 여부 확인');
+ if(kid>=3&&kid<7)T.push('미취학 자녀 → 입학 전에 학군 단지로 이동할지, 분양 입주 시점과 맞출지 비교');if(kid===7)T.push('초등 자녀 → 전학 부담 적은 <b>바로 입주 가능한</b> 학군 단지 우선');
+ q('cxTips').innerHTML=T.map(x=>'<li>'+x+'</li>').join('');
+}
+q('cview').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;const [g,d,c]=a.dataset.go.split(',').map(Number);view(0);go(g,d,c);scrollTo(0,0)});
+q('cxf').addEventListener('input',calc);q('cxf').addEventListener('change',calc);
+['cx_gu','cx_ar','cx_dong'].forEach(i=>q(i).addEventListener('input',calc));
+q('cx_reset').onclick=()=>{q('cxf').reset();try{localStorage.removeItem('cx:in')}catch(e){}calc()};
+q('cx_copy').onclick=async()=>{calc();const S=core().S,rows=t=>[...q(t).tBodies[0].rows].filter(r=>r.cells.length>1).slice(0,8).map(r=>'- '+[...r.cells].map(c=>c.innerText.replace(/\s+/g,' ').trim()).join(' | '));
+ const txt=['[매수 상담 메모]','현금 '+wn(S.cash)+' / 연소득 '+wn(S.inc)+' / 기존 대출 연 '+wn(S.debt),q('cxHead').innerText,q('cxSub').innerText,'','[등록 매물]',...rows('cxL'),'','[예산 근처 단지]',...rows('cxC'),'','[체크]',...[...q('cxTips').children].map(l=>'- '+l.innerText),'','※ 참고용 추정, 실제 한도는 은행 심사 기준'].join('\n');
+ try{await navigator.clipboard.writeText(txt);q('cx_msg').textContent='복사했습니다.'}catch(e){q('cx_msg').textContent='복사가 막혀 있습니다.'}};
+rd();
+let v0=0;try{v0=+localStorage.getItem('cx:view')||0}catch(e){}
+const boot=()=>{if(NS.ready){if(v0===1)view(1);else calc()}else setTimeout(boot,300)};boot();
+}
+</script>
+<!-- ===== /상담 계산기 ===== -->
 </body></html>
