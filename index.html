@@ -811,7 +811,7 @@ body.cxon #cview{display:block}
    </div>
    <div class="card"><h2>대출 한도 · 세 기준 중 가장 낮은 값</h2><div class="cxb" id="cxBars"></div><p class="cxh" id="cxWhy"></p></div>
    <div class="card"><h2>등록 매물 중 맞는 것</h2>
-    <p class="cxh" style="margin:0 0 8px">단지별 임장 노트에 적은 매매 매물(호가)을 손님 예산으로 판정합니다.</p>
+    <p class="cxh" style="margin:0 0 8px">매물장의 거래가능 매매 매물과 단지별 임장 노트에 적은 매매 호가를 손님 예산으로 판정합니다. 매물장 매물은 이 기기에 저장된 것만 보입니다.</p>
     <div style="overflow-x:auto"><table class="cxt" id="cxL"><thead><tr><th>매물</th><th>면적·층</th><th class="n">호가</th><th class="n">실거래 대비</th><th class="n">필요 대출</th><th class="n">월 상환</th><th>판정</th></tr></thead><tbody></tbody></table></div>
    </div>
    <div class="card"><h2>예산 근처 단지 · 최근 6개월 실거래</h2>
@@ -845,7 +845,7 @@ const q=i=>document.getElementById(i);
 const IDS=['cash','inc','debt','cap','home','kid','kids','wed','first','rate','yrs','ltv','dsr','st','etc','gu','ar','dong'];
 const hd=document.querySelector('header .hd');
 const nav=document.createElement('div');nav.id='vw';nav.className='tabs';
-nav.innerHTML='<button type="button" class="tab on" data-v="0">실거래 · 매물정보</button><button type="button" class="tab" data-v="1">상담 계산기</button>';
+nav.innerHTML='<button type="button" class="tab on" data-v="0">실거래 · 매물정보</button><button type="button" class="tab" data-v="1">상담 계산기</button><a class="tab" href="maemul.html" style="text-decoration:none">매물장</a><a class="tab" href="jeopsu.html" target="_blank" rel="noopener" style="text-decoration:none">손님 접수·의뢰 ↗</a>';
 hd.insertAdjacentElement('afterend',nav);
 function view(v){document.body.classList.toggle('cxon',v===1);nav.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));try{localStorage.setItem('cx:view',v)}catch(e){}if(v===1)calc()}
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(+b.dataset.v)});
@@ -880,9 +880,11 @@ function calc(){
  q('cxBars').innerHTML=R.L.map(([k,v])=>'<div class="r'+(k===R.bind[0]?' on':'')+'"><span>'+k+'</span><div class="t"><i style="width:'+(v/top*100).toFixed(1)+'%"></i></div><span class="v">'+wn(v)+'</span></div>').join('');
  const tx=tax(R.max);q('cxWhy').textContent='최대 집값 기준 부대비용: 취득세 등 '+wn(tx.a)+', 중개보수 '+wn(tx.f)+', 기타 '+wn(S.etc);
  /* 등록 매물 */
- const LS=[];Object.values(NS.notes||{}).forEach(nt=>(nt&&nt.listings||[]).forEach(l=>{const p=+l.p;if(!p||l.t!=='매매')return;const ix=findIdx(nt.gu,nt.dong,nt.name);let ref=0;if(ix&&+l.a){const c=GS[ix[0]].dongs[ix[1]].cs[ix[2]];const tr=(c.t||[]).filter(t=>!t[5]&&Math.round(t[1])===Math.round(+l.a)).sort((a,b)=>b[0]-a[0]).slice(0,5);if(tr.length)ref=tr.reduce((a,t)=>a+t[2],0)/tr.length}LS.push({nt,l,p,ix,ref,j:R.judge(p)})}));
+ const LS=[];let MJ=[];try{MJ=JSON.parse(localStorage.getItem('nestory-listings-v1')||'[]')}catch(e){}
+ MJ.forEach(x=>{const p=+x.price;if(!p||x.type!=='매매'||(x.status!=='거래가능'&&x.status!=='신규접수'))return;const nt={name:x.complex,dong:x.dong,gu:''};let ix=null;const nz2=v=>String(v||'').replace(/\s/g,'');for(let gi=0;gi<GS.length&&!ix;gi++)GS[gi].dongs.forEach((d,di)=>{if(ix||(x.dong&&d.name!==x.dong))return;const ci=d.cs.findIndex(c=>c.name===x.complex||(c.name.length>=3&&nz2(x.complex).includes(nz2(c.name))));if(ci>=0)ix=[gi,di,ci]});let ref=0;if(ix&&+x.area){const c=GS[ix[0]].dongs[ix[1]].cs[ix[2]];const tr=(c.t||[]).filter(t=>!t[5]&&Math.abs(t[1]-(+x.area))<=2).sort((a,b)=>b[0]-a[0]).slice(0,5);if(tr.length)ref=tr.reduce((a,t)=>a+t[2],0)/tr.length}LS.push({nt,l:{no:(x.no||'')+' (매물장)',a:x.area,u:(x.floor?x.floor+'층':'')},p,ix,ref,j:R.judge(p)})});
+ Object.values(NS.notes||{}).forEach(nt=>(nt&&nt.listings||[]).forEach(l=>{const p=+l.p;if(!p||l.t!=='매매')return;const ix=findIdx(nt.gu,nt.dong,nt.name);let ref=0;if(ix&&+l.a){const c=GS[ix[0]].dongs[ix[1]].cs[ix[2]];const tr=(c.t||[]).filter(t=>!t[5]&&Math.round(t[1])===Math.round(+l.a)).sort((a,b)=>b[0]-a[0]).slice(0,5);if(tr.length)ref=tr.reduce((a,t)=>a+t[2],0)/tr.length}LS.push({nt,l,p,ix,ref,j:R.judge(p)})}));
  LS.sort((a,b)=>((b.j.short<=0)-(a.j.short<=0))||b.p-a.p);
- q('cxL').tBodies[0].innerHTML=LS.length?LS.map((x,i)=>'<tr'+(x.j.short<=0?' class="ok"':'')+'><td data-l="매물">'+(x.ix?'<a data-go="'+x.ix.join(',')+'">'+esc(x.nt.name)+'</a>':esc(x.nt.name))+' <span class="cxh">'+esc(x.nt.dong||'')+(x.l.no?' · '+esc(x.l.no):'')+'</span></td><td data-l="면적·층">'+esc(x.l.a||'-')+'㎡ '+esc(x.l.u||'')+'</td><td class="n" data-l="호가">'+wn(x.p)+'</td><td class="n" data-l="실거래 대비">'+(x.ref?((x.p/x.ref-1)*100>=0?'+':'')+((x.p/x.ref-1)*100).toFixed(1)+'%':'-')+'</td><td class="n" data-l="필요 대출">'+wn(x.j.used)+'</td><td class="n" data-l="월 상환">'+Math.round(x.j.pay)+'만</td><td data-l="판정">'+cell(x.j)+'</td></tr>').join(''):'<tr><td colspan="7" class="cxh cxe">아직 등록된 매매 매물이 없습니다. 실거래 화면에서 단지를 눌러 임장 노트의 "매물 정보"에 호가를 적으면 여기에 뜹니다.</td></tr>';
+ q('cxL').tBodies[0].innerHTML=LS.length?LS.map((x,i)=>'<tr'+(x.j.short<=0?' class="ok"':'')+'><td data-l="매물">'+(x.ix?'<a data-go="'+x.ix.join(',')+'">'+esc(x.nt.name)+'</a>':esc(x.nt.name))+' <span class="cxh">'+esc(x.nt.dong||'')+(x.l.no?' · '+esc(x.l.no):'')+'</span></td><td data-l="면적·층">'+esc(x.l.a||'-')+'㎡ '+esc(x.l.u||'')+'</td><td class="n" data-l="호가">'+wn(x.p)+'</td><td class="n" data-l="실거래 대비">'+(x.ref?((x.p/x.ref-1)*100>=0?'+':'')+((x.p/x.ref-1)*100).toFixed(1)+'%':'-')+'</td><td class="n" data-l="필요 대출">'+wn(x.j.used)+'</td><td class="n" data-l="월 상환">'+Math.round(x.j.pay)+'만</td><td data-l="판정">'+cell(x.j)+'</td></tr>').join(''):'<tr><td colspan="7" class="cxh cxe">아직 등록된 매매 매물이 없습니다. 매물장에 매매 매물을 등록하거나, 실거래 화면의 임장 노트 "매물 정보"에 호가를 적으면 여기에 뜹니다.</td></tr>';
  /* 단지 후보 */
  const gu=q('cx_gu').value,[a0,a1]=band[q('cx_ar').value],dq=q('cx_dong').value.trim().replace(/동$/,'');
  const C=[];GS.forEach((g,gi)=>{if(gu!=='all'&&+gu!==gi)return;g.dongs.forEach((d,di)=>{if(dq&&!d.name.includes(dq))return;d.cs.forEach((c,ci)=>{const tr=(c.t||[]).filter(t=>!t[5]&&+t[0]>=cut&&t[1]>=a0&&t[1]<a1);if(!tr.length)return;const av=tr.reduce((a,t)=>a+t[2],0)/tr.length;C.push({g,d,c,gi,di,ci,av,k:tr.length,j:R.judge(av)})})})});
@@ -904,8 +906,8 @@ q('cx_copy').onclick=async()=>{calc();const S=core().S,rows=t=>[...q(t).tBodies[
  const txt=['[매수 상담 메모]','현금 '+wn(S.cash)+' / 연소득 '+wn(S.inc)+' / 기존 대출 연 '+wn(S.debt),q('cxHead').innerText,q('cxSub').innerText,'','[등록 매물]',...rows('cxL'),'','[예산 근처 단지]',...rows('cxC'),'','[체크]',...[...q('cxTips').children].map(l=>'- '+l.innerText),'','※ 참고용 추정, 실제 한도는 은행 심사 기준'].join('\n');
  try{await navigator.clipboard.writeText(txt);q('cx_msg').textContent='복사했습니다.'}catch(e){q('cx_msg').textContent='복사가 막혀 있습니다.'}};
 rd();
-let v0=0;try{v0=+localStorage.getItem('cx:view')||0}catch(e){}
-const boot=()=>{if(NS.ready){if(v0===1)view(1);else calc()}else setTimeout(boot,300)};boot();
+let v0=0;try{v0=+localStorage.getItem('cx:view')||0}catch(e){}if(location.hash==='#calc'){v0=1;history.replaceState(null,'',location.pathname+location.search)}
+if(v0===1)view(1);let bt=0;const boot=()=>{if(NS.ready||++bt>40){calc()}else setTimeout(boot,300)};boot();
 }
 </script>
 <!-- ===== /상담 계산기 ===== -->

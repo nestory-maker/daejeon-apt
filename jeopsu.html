@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>네스토리 매물접수•의뢰</title>
+<meta name="claude:search" content="부동산 중개사무소의 손님용 의뢰서. 첫 화면에서 매물접수(매도·임대 의뢰)와 매물의뢰(매수·임차 의뢰) 중 하나를 고르고, 매물의뢰는 조건 검색형·특정 매물 지정형·복합형으로 나누어 매물 종류별 항목을 적어 사무소로 문자를 보내거나 복사한다. 흰 바탕에 황금색 둥지 로고가 있는 휴대폰용 한 열 폼.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16140f);--ink:light-dark(#26231f,#f1ece2);--mute:light-dark(#6f685d,#a9a191);--line:light-dark(#e4ddd0,#3a342a);--soft:light-dark(#f7f3ea,#211e17);--gold:light-dark(#b8891f,#e0b24c);--goldbg:light-dark(#fbf3df,#3a2f14);--btn:light-dark(#94690d,#e0b24c);--on:light-dark(#ffffff,#1d180d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding:84px 0 130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px 170px}
+h1{font-size:28px;line-height:1.2;margin:6px 0 6px;text-wrap:balance}
+h2{font-size:18px;margin:30px 0 4px}
+.note{color:var(--mute);font-size:14px;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{max-width:520px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px;min-height:56px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.32em;font-size:17px}
+.brand img{height:42px;width:auto;flex:none}
+.back{margin-left:auto;border:1px solid var(--line);background:none;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.tag{color:var(--mute);font-size:13px;margin-top:14px}
+</style>
+<header class="top"><div class="in">
+  <div class="brand" aria-label="NESTORY">
+    <img src="data:image/png;base64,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" alt="" width="115" height="120">
+    NESTORY
+  </div>
+  <button class="back" id="back" hidden type="button">← 종류 다시 선택</button>
+</div></header>
+
+<main class="wrap">
+
+<style>
+.ways{display:grid;gap:12px;margin-top:20px}
+.way{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:20px 18px;text-align:left;cursor:pointer;min-height:104px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}
+.way b{font-size:21px;line-height:1.3}
+.way span{grid-column:1;font-size:15px;color:var(--mute)}
+.way svg{grid-column:2;grid-row:1/3;color:var(--gold)}
+.way strong{color:var(--btn)}
+.way:hover,.way:active{border-color:var(--gold);background:var(--goldbg)}
+</style>
+<section id="s0">
+  <p class="tag">네스토리 공인중개사사무소</p>
+  <h1>무엇을 도와드릴까요?</h1>
+  <p class="note">해당하는 항목을 골라 주세요. 아는 내용만 적으셔도 됩니다.</p>
+  <div class="ways">
+    <button type="button" class="way" data-mode="sell"><b>매물접수</b><span><strong>매도·임대 의뢰</strong><br>부동산을 팔거나 세놓으시는 분</span><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M8 4l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="way" data-mode="buy"><b>매물의뢰</b><span><strong>매수·임차 의뢰</strong><br>부동산을 사거나 빌리시는 분</span><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M8 4l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <style>
+  .hours{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;background:var(--soft)}
+  .hours .st{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:6px}
+  .hours .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+  .hours .dot.on{background:#3c9a5f}
+  .hours dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}
+  .hours dt{color:var(--mute)}.hours dd{margin:0;font-variant-numeric:tabular-nums}
+  .hours p{margin:6px 0 0;color:var(--mute);font-size:13px}
+  </style>
+  <div class="hours" aria-label="영업시간">
+    <div class="st"><span class="dot" id="hDot"></span><span id="hNow">영업시간</span></div>
+    <dl><dt>영업일</dt><dd>월·화·수·목·토 09:00~18:00</dd><dt>점심</dt><dd>11:40~13:00</dd><dt>휴무</dt><dd>금요일·일요일</dd><dt>주소</dt><dd>대전광역시 서구 정림동 13-6 라온빌라 1층</dd></dl>
+    <p>접수와 의뢰는 언제든 하실 수 있어요. 영업시간에 순서대로 연락드릴게요.</p>
+  </div>
+</section>
+
+<style>
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.type{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:16px 14px;text-align:left;cursor:pointer;min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:border-color .15s,background .15s}
+.type b{font-size:17px}
+.type span{font-size:13px;color:var(--mute)}
+.type:hover,.type:active{border-color:var(--gold);background:var(--goldbg)}
+.rts{display:grid;gap:8px;margin-top:18px}
+.rt{position:relative;display:block;cursor:pointer}
+.rt input{position:absolute;left:16px;top:50%;width:20px;height:20px;margin:-10px 0 0;accent-color:var(--btn);cursor:pointer}
+.rt span{display:block;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px 11px 48px;font-size:14px;color:var(--mute)}
+.rt b{display:block;font-size:17px;color:var(--ink)}
+.rt input:checked+span{border-color:var(--gold);background:var(--goldbg);color:var(--ink)}
+#rtBox+.types{margin-top:10px}
+</style>
+<section id="s1" hidden>
+  <p class="tag" id="mTag"></p>
+  <h1 id="mH"></h1>
+  <p class="note" id="mNote"></p>
+  <div id="rtBox" hidden>
+    <div class="rts" role="radiogroup" aria-label="의뢰 유형">
+      <label class="rt"><input type="radio" name="rt" id="rt-find" value="find" checked><span><b>조건 검색형</b>원하는 조건에 맞는 매물을 찾아 주세요</span></label>
+      <label class="rt"><input type="radio" name="rt" id="rt-spot" value="spot"><span><b>특정 매물 지정형</b>봐 둔 매물이 있어요. 확인해 주세요</span></label>
+      <label class="rt"><input type="radio" name="rt" id="rt-both" value="both"><span><b>복합형</b>봐 둔 매물도 보고, 비슷한 매물도 찾아 주세요</span></label>
+    </div>
+    <h2 id="rtH"></h2>
+  </div>
+  <div class="types" id="types"></div>
+</section>
+
+<style>
+.f{margin-top:18px}
+.f>label,.f>.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.req{color:var(--gold);margin-left:3px}
+.txt{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
+.txt:focus{border-color:var(--gold);outline:none}
+textarea.txt{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;transition:all .12s}
+.chip input:checked+span{background:var(--btn);border-color:var(--btn);color:var(--on);font-weight:600}
+.chip input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin:-4px 0 8px}
+.sec{border-top:1px solid var(--line);margin-top:30px;padding-top:2px}
+.consent{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:14px;margin-top:26px;font-size:14px;cursor:pointer}
+.consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--gold)}
+.err{color:light-dark(#b8321f,#ff9a88);font-size:14px;margin-top:10px;min-height:1em}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:520px;margin:0 auto}
+.go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--btn);color:var(--on);font-size:17px;font-weight:700;cursor:pointer}
+.go.alt{background:none;border:1.5px solid var(--line);color:var(--ink);margin-top:8px}
+</style>
+<section id="s2" hidden>
+  <p class="tag" id="kindTag"></p>
+  <h1 id="kindTitle"></h1>
+  <p class="note">아시는 내용만 적어 주세요. <span style="color:var(--gold)">*</span> 표시만 꼭 필요해요.</p>
+  <form id="form" novalidate></form>
+</section>
+
+<style>
+.done{text-align:center;padding-top:28px}
+.done .ok{width:72px;height:72px;margin:0 auto 10px}
+.no{display:inline-block;background:var(--goldbg);color:var(--gold);font-weight:700;border-radius:999px;padding:6px 14px;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.sum{text-align:left;background:var(--soft);border-radius:14px;padding:16px;margin-top:18px;font-size:14px;white-space:pre-wrap;max-height:300px;overflow:auto}
+.tel{font-size:15px;margin-top:14px}
+.tel a{color:var(--gold);font-weight:700}
+</style>
+<section id="s3" hidden class="done">
+  <svg class="ok" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="var(--goldbg)"/><path d="M22 37l10 10 19-21" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>작성이 끝났어요</h1>
+  <div class="no" id="recNo"></div>
+  <p class="note" id="doneNote"></p>
+  <p class="note" id="doneHours" style="margin-top:6px"></p>
+  <div class="sum" id="sum" tabindex="0"></div>
+  <p class="tel" id="telLine"></p>
+  <p class="note" style="margin-top:6px">네스토리 공인중개사사무소 · 대전광역시 서구 정림동 13-6 라온빌라 1층</p>
+</section>
+</main>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <p class="err" id="err" role="alert" style="margin:0 0 6px;min-height:0"></p>
+  <button class="go" id="submit" type="button">작성 완료</button>
+  <button class="go" id="sms" type="button" hidden>네스토리로 문자 보내기</button>
+  <button class="go alt" id="copy" type="button" hidden>내용 복사하기</button>
+</div></div>
+
+<script>
+{
+/* ▼ 사무소 문자 받을 번호 (숫자만). 비워두면 '복사하기'만 보입니다. */
+const OFFICE_TEL = '010-5926-6949';
+const OFFICE_NAME = '네스토리 공인중개사사무소';
+/* ▼ 영업시간 (요일: 0=일 … 6=토, 분 단위) */
+const OPEN_DAYS = [1,2,3,4,6], OPEN = 9*60, CLOSE = 18*60, LUNCH = [11*60+40, 13*60];
+function hourState(){
+  const n = new Date(), k = new Date(n.getTime() + (n.getTimezoneOffset() + 540) * 60000);
+  const d = k.getDay(), m = k.getHours()*60 + k.getMinutes();
+  if (!OPEN_DAYS.includes(d)) return {open:false, text:'오늘은 휴무예요'};
+  if (m < OPEN) return {open:false, text:'아직 영업 전이에요 (09:00 시작)'};
+  if (m >= CLOSE) return {open:false, text:'오늘 영업이 끝났어요'};
+  if (m >= LUNCH[0] && m < LUNCH[1]) return {open:false, text:'점심시간이에요 (13:00부터 상담)'};
+  return {open:true, text:'지금 상담 가능해요'};
+}
+function paintHours(){ const h = hourState(); document.getElementById('hNow').textContent = h.text; document.getElementById('hDot').classList.toggle('on', h.open); return h; }
+paintHours(); setInterval(paintHours, 60000);
+
+const T = (label, opt={}) => ({kind:'text', label, ...opt});
+const R = (label, options, opt={}) => ({kind:'radio', label, options, ...opt});
+const C = (label, options, opt={}) => ({kind:'check', label, options, ...opt});
+
+const SELL = (() => {
+const KINDS = [
+ {id:'apt', name:'아파트', sub:'아파트·주상복합', extra:[
+   T('면적 / 층 / 방·욕실 수',{ph:'예) 34평 / 12층 / 방 3·욕실 2'}),
+   T('월 관리비',{ph:'예) 25만 원'}),
+   R('수리 상태',['전체 수리','부분 수리','기본 상태','모름']),
+   C('매물 장점',['채광','전망','조용함','주차','최근 수리','깨끗함','학교 인접','생활시설 인접']),
+   T('두고 가실 가전·가구')]},
+ {id:'villa', name:'빌라·다세대', sub:'다세대·연립주택', extra:[
+   T('면적 / 층 / 방·욕실 수',{ph:'예) 20평 / 3층 / 방 3·욕실 1'}),
+   C('매물 장점',['주차','엘리베이터','저렴한 관리비','채광','최근 수리','조용함','교통','깨끗함']),
+   T('월평균 관리비',{ph:'예) 8만 원'}),
+   T('두고 가실 가전·가구')]},
+ {id:'room', name:'원룸·투룸·오피스텔', sub:'원·투·쓰리룸, 오피스텔', extra:[
+   T('면적 / 층 / 방·욕실 수',{ph:'예) 7평 / 4층 / 방 1·욕실 1'}),
+   C('제공 옵션',['냉장고','세탁기','에어컨','건조기','침대','책상','옷장','TV','인덕션','전자레인지','신발장','기타']),
+   T('월 관리비',{ph:'예) 7만 원'}),
+   C('관리비 포함 항목',['수도','전기','가스','인터넷','TV','모름']),
+   C('임대 조건',['반려동물 허용','단기임대 협의','주차','즉시 입주'])]},
+ {id:'shop', name:'상가', sub:'점포·근린상가', extra:[
+   T('면적 / 층',{ph:'예) 15평 / 1층'}),
+   T('현재·이전 업종'),
+   T('희망 권리금',{ph:'없으면 비워두세요'}),
+   T('월 관리비'),
+   T('제한 업종',{ph:'예) 동종 업종 불가'}),
+   C('희망 입점 업종',['편의점','카페','음식점','미용실','병원·약국','학원','사무실','업종 무관']),
+   C('현재 시설',['에어컨','내부 화장실','수도','가스','주방','환기','간판','인테리어']),
+   C('협의 가능 조건',['공사기간 월세 면제','시설·집기 인수','분할 임대']),
+   T('상가의 장점',{area:true})]},
+ {id:'office', name:'사무실', sub:'사무실·오피스', extra:[
+   T('면적 / 층',{ph:'예) 30평 / 5층'}),
+   T('이전 업종'),
+   T('월 관리비'),
+   C('현재 시설',['냉난방기','회의실','탕비실','내부 화장실','사무가구','인터넷','칸막이','주차장']),
+   R('시설·가구 인수',['가능','불가능','협의'])]},
+ {id:'house', name:'단독·다가구', sub:'단독주택·다가구주택', addr:'매물 주소 (지번 또는 도로명)', noLease:true, extra:[
+   T('대지·건물 면적 / 층수',{ph:'예) 대지 50평 · 건물 80평 / 3층'}),
+   R('임대 중인 가구',['있음','없음']),
+   T('임대보증금 / 월세 수입 / 만기',{ph:'예) 보증금 합계 2억 / 월 180만 원 / 만기 제각각'}),
+   C('주택 특징',['마당','옥상','텃밭','주차','최근 수리','조용함','주인세대','별도 창고']),
+   T('최근 수리한 부분')]},
+ {id:'bldg', name:'상가주택·빌딩', sub:'상가주택·꼬마빌딩', addr:'매물 주소 (지번 또는 도로명)', noLease:true, extra:[
+   T('대지·연면적 / 층수',{ph:'예) 대지 60평 · 연면적 200평 / 지하1~지상5층'}),
+   T('임대 중 / 공실 점포·세대 수',{ph:'예) 임대 5 / 공실 1'}),
+   T('전체 임대보증금 / 월 임대료'),
+   T('건물 관리비 지출',{ph:'월 기준'}),
+   T('최근 수리·교체 시설'),
+   T('건물의 장점',{area:true})]},
+];
+
+const common = k => [
+  {kind:'name'},
+  R('소유자와의 관계',['본인','가족','대리인','임차인','기타']),
+  T(k.addr || '매물 주소 (동·호수)',{ph:'예) ○○아파트 101동 1203호'}),
+  C('거래 유형', k.deal || ['매매','전세','월세']),
+  T('희망 거래금액',{ph:k.price || '매매가 / 보증금 / 월세', hint:'예) 매매 6억, 또는 보증금 1천 / 월 60'}),
+  R('가격 협의',['가능','불가능','상담 후 결정']),
+  ...(k.noUse ? [] : [R('현재 이용 상태',['직접 사용','임대 중','공실'])]),
+  ...(k.noUse || k.noLease ? [] : [T('현재 임대 조건',{ph:'보증금 / 월세 / 계약 만기', hint:'임대 중이라면 적어 주세요. 예) 1억 / 50만 / 2027년 8월', lease:true})]),
+  R('대출·근저당',['있음','없음','모름']),
+  T('거래 희망 시기 / 방문 가능 시간',{ph:'예) 3월 이후 / 평일 저녁 7시 이후'}),
+  R('사진·영상 촬영',['가능','협의 필요','불가능']),
+  R('인터넷·SNS 광고',['동의','협의 필요','미동의']),
+];
+return {KINDS, common, tail:[T('하자 및 기타 요청사항',{area:true, ph:'누수, 결로, 고장 난 곳 등 알고 계신 내용이나 요청사항을 적어 주세요.'})],
+  id:'sell', top:'매물접수', noName:'접수번호', name:'매도·임대 의뢰', pre:'NS', kindLabel:'매물 종류', h:'어떤 매물을 내놓으시나요?', note:'알고 계시는 내용만 적어 주세요. 모르는 항목은 비워두셔도 됩니다.',
+  heads:['기본 정보 · 거래 조건', k => k + ' 추가 정보', '하자 · 요청사항'], items:'성함, 연락처, 의뢰서에 적으신 매물 정보', use:'매물 접수와 상담 연락', after:'확인 후 연락드릴게요.'};
+})();
+
+const BUY = (() => {
+const PARK = R('주차',['1대','2대 이상','필요 없음']);
+const KINDS = [
+ {id:'apt', name:'아파트', sub:'아파트·주상복합', home:true, extra:[
+   T('희망 면적',{ph:'예) 30평대'}),
+   R('방 개수',['2개','3개','4개 이상','상관없음']),
+   T('관심 단지',{ph:'예) ○○아파트, △△아파트'}),
+   R('선호 층',['저층','중층','고층','상관없음']), PARK,
+   C('중요하게 보는 조건',['학교 인접','역·버스 인접','남향·채광','전망','조용함','신축·준신축','수리된 집','대단지'])]},
+ {id:'villa', name:'빌라·다세대', sub:'다세대·연립주택', home:true, extra:[
+   T('희망 면적',{ph:'예) 20평 이상'}),
+   R('방 개수',['1개','2개','3개 이상','상관없음']), PARK,
+   C('중요하게 보는 조건',['엘리베이터','남향·채광','조용함','역·버스 인접','학교 인접','신축·준신축','수리된 집','저렴한 관리비'])]},
+ {id:'room', name:'원룸·투룸·오피스텔', sub:'원·투·쓰리룸, 오피스텔', home:true, extra:[
+   C('찾는 구조',['원룸','분리형 원룸','투룸','쓰리룸','오피스텔']),
+   T('최대 월 관리비',{ph:'예) 10만 원까지'}),
+   C('꼭 있어야 할 옵션',['냉장고','세탁기','에어컨','건조기','침대','책상','옷장','인덕션']),
+   R('거주 기간',['1년 미만','1년','2년 이상','미정']), PARK,
+   C('중요하게 보는 조건',['역·버스 인접','학교·직장 인접','엘리베이터','보안','채광','조용함','신축'])]},
+ {id:'shop', name:'상가', sub:'점포·근린상가', extra:[
+   T('하실 업종',{ph:'예) 카페, 미용실, 학원'}),
+   R('이용 목적',['직접 운영','투자·임대']),
+   R('창업 경험',['처음','운영 경험 있음','현재 매장 이전']),
+   T('희망 면적',{ph:'예) 15평 안팎'}),
+   C('희망 층',['1층','2층','3층 이상','지하','상관없음']),
+   T('권리금 예산',{ph:'예) 3천만 원까지 / 무권리만'}),
+   C('꼭 필요한 시설',['주방','가스','환기','수도','내부 화장실','냉난방기','간판 자리','주차']),
+   C('선호 상권',['아파트 단지','학교·학원가','오피스','역세권','먹자골목','대로변'])]},
+ {id:'office', name:'사무실', sub:'사무실·오피스', extra:[
+   T('업종 / 근무 인원',{ph:'예) 세무사무소 / 6명'}),
+   T('희망 면적',{ph:'예) 30평'}),
+   T('최대 월 관리비'),
+   T('필요한 주차 대수',{ph:'예) 2대'}),
+   C('꼭 필요한 시설',['냉난방기','회의실','탕비실','내부 화장실','사무가구','칸막이','엘리베이터']),
+   R('사업자등록 주소 이용',['필요','필요 없음'])]},
+ {id:'house', name:'단독·다가구', sub:'단독주택·다가구주택', home:true, extra:[
+   R('이용 목적',['직접 거주','임대 수익','거주 + 임대','신축·리모델링']),
+   T('희망 대지·건물 면적',{ph:'예) 대지 50평 이상'}),
+   T('희망 임대수익',{ph:'투자 목적이시면 적어 주세요. 예) 월 200만 원'}),
+   C('중요하게 보는 조건',['마당','옥상','텃밭','주차','주인세대','조용함','수리된 집','역·버스 인접'])]},
+ {id:'bldg', name:'상가주택·빌딩', sub:'상가주택·꼬마빌딩', deal:['매매'], extra:[
+   R('이용 목적',['임대 수익','직접 사용','사용 + 임대','신축·리모델링']),
+   T('희망 대지·연면적 / 층수',{ph:'예) 대지 60평 / 3~5층'}),
+   T('희망 수익률 또는 월 임대료',{ph:'예) 연 5% 이상'}),
+   T('실투자금',{ph:'대출·임대보증금을 뺀 금액. 예) 5억'}),
+   C('중요하게 보는 조건',['대로변','코너','역세권','엘리베이터','주차','공실 없음','신축·준신축','주인세대'])]},
+];
+
+const common = k => [
+  {kind:'name'},
+  R('연락 방법',['전화','문자','상관없음']),
+  C('원하시는 거래', k.deal || ['매매','전세','월세'], {req:true}),
+  T('매매 예산',{ph:'예) 5억까지', when:'매매'}),
+  T('전세 보증금 예산',{ph:'예) 2억까지', when:'전세'}),
+  T('보증금 / 월세 예산',{ph:'예) 1천만 원 / 60만 원까지', when:'월세'}),
+  T('보증금 / 임대료 예산',{ph:'예) 2천만 원 / 150만 원까지', when:'임대'}),
+  R('예산 조정',['조금 넘어도 가능','예산 안에서만','상담 후 결정']),
+  R('대출 이용',['이용 예정','이용 안 함','상담 필요']),
+  T('희망 지역',{req:true, ph:'예) 서구 정림동·도마동, 유성구 봉명동'}),
+  T(k.noUse ? '희망 거래 시기' : '희망 입주 시기',{ph:'예) 3월 중순 / 바로 가능'}),
+  ...(k.home ? [T('입주 인원',{ph:'예) 어른 2명, 아이 1명'}), R('반려동물',['없음','있음'])] : []),
+  ...(k.noUse ? [] : [R('지금 계신 곳',['자가','전세','월세','기타']), T('지금 계신 곳의 계약 만기',{ph:'예) 2027년 2월', hint:'이사 날짜를 맞추는 데 필요해요.', lease:true})]),
+  T('매물을 보실 수 있는 시간',{ph:'예) 평일 오후, 토요일'}),
+];
+return {KINDS, common, tail:[T('꼭 지켜져야 할 조건',{ph:'예) 초등학교 걸어서 10분 이내'}), T('피하고 싶은 조건',{ph:'예) 반지하, 큰길가'}), T('그 밖에 하실 말씀',{area:true, ph:'이미 보신 매물이나 궁금한 점을 편하게 적어 주세요.'})],
+  id:'buy', top:'매물의뢰', noName:'의뢰번호', name:'매수·임차 의뢰', pre:'NF', kindLabel:'찾는 매물', h:'어떤 매물을 찾으시나요?', note:'원하시는 조건을 알려 주시면 맞는 매물을 찾아 연락드릴게요. 정하지 못한 항목은 비워두셔도 됩니다.',
+  heads:['기본 정보 · 예산 · 지역', k => '원하시는 ' + k + ' 조건', '꼭 알아둘 점'], items:'성함, 연락처, 의뢰서에 적으신 조건', use:'맞는 매물 안내와 상담 연락', after:'조건에 맞는 매물을 찾아 연락드릴게요.'};
+})();
+const MODES = {sell:SELL, buy:BUY};
+
+/* 매물의뢰 유형: find 조건 검색형 / spot 특정 매물 지정형 / both 복합형 */
+const RT = {
+  find:{name:'조건 검색형', h:'어떤 매물을 찾으시나요?', after:'조건에 맞는 매물을 찾아 연락드릴게요.'},
+  spot:{name:'특정 매물 지정형', h:'봐 두신 매물은 어떤 종류인가요?', after:'말씀하신 매물을 확인해 연락드릴게요.'},
+  both:{name:'복합형', h:'봐 두신 매물은 어떤 종류인가요?', after:'말씀하신 매물을 확인하고, 비슷한 매물도 찾아 연락드릴게요.'},
+};
+const SPOT = [
+  T('지정 매물',{req:true, hint:'단지·건물명이나 주소를 적어 주세요.', ph:'예) 정림동 ○○아파트'}),
+  T('지정 매물 동·호수 / 층',{ph:'예) 101동 1203호, 모르면 비워두세요'}),
+  T('광고에서 보신 가격',{ph:'예) 전세 2억 / 월세 1천에 60'}),
+  R('광고를 보신 곳',['네이버','직방','다방','현장·간판','기타']),
+  T('광고 링크 또는 광고 매물번호',{ph:'링크를 붙여넣으셔도 돼요'}),
+  C('요청하실 일',['거래 가능 여부 확인','가격 협의','현장 방문','권리관계 확인','중개 요청']),
+];
+const SPOT_KEEP = ['연락 방법','원하시는 거래','희망 입주 시기','매물을 보실 수 있는 시간'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let M = null, cur = null, fields = [], text = '', rt = 'find', made = '', kept = {};
+
+function openMode(id){
+  if (!M || M.id !== id) {
+    M = MODES[id]; cur = null; fields = []; kept = {}; made = '';
+    $('#mTag').textContent = M.top + ' · ' + M.name;
+    $('#mH').textContent = M.h; $('#mNote').textContent = M.note;
+    $('#rtBox').hidden = id !== 'buy';
+    if (id === 'buy') { $('#mH').textContent = '어떻게 도와드릴까요?'; $('#mNote').textContent = '의뢰 유형을 고르고, 아래에서 매물 종류를 눌러 주세요.'; paintRt(); }
+    $('#types').innerHTML = M.KINDS.map(k => `<button type="button" class="type" data-id="${k.id}"><b>${k.name}</b><span>${k.sub}</span></button>`).join('');
+  }
+  show(1);
+}
+
+function paintRt(){ $('#rt-' + rt).checked = true; $('#rtH').textContent = RT[rt].h; }
+
+function fieldHtml(f, i){
+  const id = 'f' + i;
+  if (f.kind === 'name') return `<div class="f"><span class="lb">성함 / 연락처<span class="req">*</span></span>
+    <div class="row2"><input class="txt" id="nm" autocomplete="name" placeholder="성함" aria-label="성함"><input class="txt" id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" aria-label="연락처"></div></div>`;
+  if (f.kind === 'text') return `<div class="f"${f.lease?' data-lease hidden':''}${f.when?` data-when="${f.when}" hidden`:''}><label for="${id}">${f.label}${f.req?'<span class="req">*</span>':''}</label>${f.hint?`<p class="hint">${f.hint}</p>`:''}
+    ${f.area ? `<textarea class="txt" id="${id}" placeholder="${f.ph||''}"></textarea>` : `<input class="txt" id="${id}" placeholder="${f.ph||''}">`}</div>`;
+  const type = f.kind === 'radio' ? 'radio' : 'checkbox';
+  return `<div class="f" role="group" aria-label="${f.label}"><span class="lb">${f.label}${f.req?'<span class="req">*</span>':''}${type==='checkbox'?' <span class="note" style="font-weight:400">(여러 개 선택 가능)</span>':''}</span>
+    <div class="chips">${f.options.map(o => `<label class="chip"><input type="${type}" name="${id}" value="${o}"><span>${o}</span></label>`).join('')}</div></div>`;
+}
+
+/* 종류나 유형을 바꿔도 이미 적은 내용은 남긴다 */
+function grab(){
+  if (!$('#nm')) return kept;
+  fields.forEach((f, i) => { kept[f.label || 'name'] = f.kind === 'name' ? [$('#nm').value, $('#ph').value] : f.kind === 'text' ? $('#f'+i).value : picked(i); });
+  return kept;
+}
+function putBack(){
+  fields.forEach((f, i) => {
+    const v = kept[f.label || 'name']; if (!v) return;
+    if (f.kind === 'name') { $('#nm').value = v[0]; $('#ph').value = v[1]; }
+    else if (f.kind === 'text') $('#f'+i).value = v;
+    else document.querySelectorAll(`input[name="f${i}"]`).forEach(e => { if (v.includes(e.value)) e.checked = true; });
+  });
+}
+
+const picked = i => [...document.querySelectorAll(`input[name="f${i}"]:checked`)].map(e => e.value);
+
+function openKind(id){
+  const buy = M.id === 'buy', key = id + (buy ? rt : '');
+  if (cur && made === key) { show(2); return; }
+  grab(); made = key;
+  cur = M.KINDS.find(k => k.id === id);
+  const c = M.common(cur);
+  let secs = [[M.heads[0], c], [M.heads[1](cur.name), cur.extra], [M.heads[2], M.tail]];
+  if (buy && rt === 'spot') secs = [['지정하신 매물', SPOT], ['의뢰인 정보 · 거래', c.filter(f => f.kind === 'name' || SPOT_KEEP.includes(f.label))], ['남기실 말씀', M.tail.slice(-1)]];
+  if (buy && rt === 'both') secs = [['지정하신 매물', SPOT], ['비슷한 매물을 찾을 조건', c], ...secs.slice(1)];
+  fields = secs.flatMap(s => s[1]);
+  let i = 0;
+  $('#form').innerHTML =
+    secs.map(([h, fs], n) => `<div${n ? ' class="sec"' : ''}><h2>${h}</h2>` + fs.map(f => fieldHtml(f, i++)).join('') + `</div>`).join('') +
+    `<label class="consent"><input type="checkbox" id="agree"><span><b>개인정보 수집·이용 동의 (필수)</b><br>수집 항목: ${M.items}<br>이용 목적: ${M.use}<br>보관 기간: 상담이 끝나거나 삭제를 요청하실 때까지<br>동의하지 않으실 수 있지만, 그 경우 접수가 어렵습니다.</span></label>`;
+  $('#kindTag').textContent = M.top + ' · ' + (buy ? RT[rt].name : cur.sub);
+  $('#kindTitle').textContent = cur.name + ' ' + M.name + '서';
+  const di = fields.findIndex(f => f.label === '원하시는 거래'), ui = fields.findIndex(f => f.label === (M.id === 'buy' ? '지금 계신 곳' : '현재 이용 상태'));
+  const lw = $('#form [data-lease]');
+  const sync = () => {
+    const on = picked(di);
+    document.querySelectorAll('#form [data-when]').forEach(e => e.hidden = !on.includes(e.dataset.when));
+    if (lw) lw.hidden = !picked(ui).some(v => ['전세','월세','임대 중'].includes(v));
+  };
+  if (cur.deal && cur.deal.length === 1) $(`input[name="f${di}"]`).checked = true;
+  putBack();
+  $('#form').onchange = sync; sync();
+  show(2);
+}
+
+function show(n){
+  $('#err').textContent = '';
+  $('#s0').hidden = n !== 0; $('#s1').hidden = n !== 1; $('#s2').hidden = n !== 2; $('#s3').hidden = n !== 3;
+  $('#back').hidden = n === 0;
+  $('#back').textContent = ['', '← 처음으로', '← 종류 다시 선택', '← 내용 수정'][n];
+  $('#bar').hidden = n < 2;
+  $('#submit').hidden = n !== 2;
+  $('#sms').hidden = n !== 3 || !OFFICE_TEL;
+  $('#copy').hidden = n !== 3;
+  window.scrollTo(0, 0);
+}
+
+function collect(){
+  const now = new Date(), p = v => String(v).padStart(2,'0');
+  const no = `${M.pre}-${String(now.getFullYear()).slice(2)}${p(now.getMonth()+1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}${Math.floor(Math.random()*90+10)}`;
+  const lines = [`[${OFFICE_NAME} ${M.top} - ${M.name}]`, `${M.noName}: ${no}`, `작성일: ${now.getFullYear()}.${p(now.getMonth()+1)}.${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`, `${M.kindLabel}: ${cur.name}`, ''];
+  if (M.id === 'buy') lines.push(`■ 의뢰 유형: ${RT[rt].name}`);
+  fields.forEach((f, i) => {
+    let v = '';
+    if (f.kind === 'name') v = [$('#nm').value.trim(), $('#ph').value.trim()].filter(Boolean).join(' / ');
+    else if (f.kind === 'text') v = $('#f'+i).closest('.f').hidden ? '' : $('#f'+i).value.trim();
+    else v = [...document.querySelectorAll(`input[name="f${i}"]:checked`)].map(e => e.value).join(', ');
+    if (v) lines.push(`■ ${f.kind==='name'?'성함/연락처':f.label}: ${v}`);
+  });
+  lines.push('', '개인정보 수집·이용: 동의');
+  return {no, text: lines.join('\n')};
+}
+
+document.querySelector('.ways').addEventListener('click', e => { const b = e.target.closest('.way'); if (b) openMode(b.dataset.mode); });
+const route = () => { const h = location.hash.slice(1); if (Object.hasOwn(MODES, h)) openMode(h); };
+addEventListener('hashchange', route); route();
+$('#rtBox').addEventListener('change', e => { rt = e.target.value; paintRt(); });
+$('#form').addEventListener('submit', e => e.preventDefault());
+$('#types').addEventListener('click', e => { const b = e.target.closest('.type'); if (b) openKind(b.dataset.id); });
+$('#back').addEventListener('click', () => show(!$('#s3').hidden ? 2 : !$('#s2').hidden ? 1 : 0));
+
+$('#submit').addEventListener('click', () => {
+  const nm = $('#nm').value.trim(), ph = $('#ph').value.replace(/\D/g,'');
+  const err = $('#err');
+  if (!nm || ph.length < 9) { err.textContent = '성함과 연락처를 적어 주세요.'; $(!nm ? '#nm' : '#ph').focus(); return; }
+  const miss = fields.findIndex((f, i) => f.req && !(f.kind === 'text' ? $('#f'+i).value.trim() : picked(i).length));
+  if (miss >= 0) { const typed = fields[miss].kind === 'text'; err.textContent = fields[miss].label + (typed ? '을 적어 주세요.' : '를 골라 주세요.'); (typed ? $('#f'+miss) : $(`input[name="f${miss}"]`)).focus(); return; }
+  if (!$('#agree').checked) { err.textContent = '개인정보 수집·이용에 동의해 주셔야 접수하실 수 있어요.'; $('#agree').focus(); return; }
+  err.textContent = '';
+  const r = collect(); text = r.text;
+  $('#recNo').textContent = M.noName + ' ' + r.no;
+  $('#sum').textContent = text;
+  $('#doneNote').textContent = OFFICE_TEL
+    ? '아래 버튼을 눌러 문자를 보내셔야 접수가 완료됩니다. ' + (M.id === 'buy' ? RT[rt].after : M.after)
+    : '내용을 복사해 사무소로 보내 주셔야 접수가 완료됩니다.';
+  $('#telLine').innerHTML = OFFICE_TEL ? `문자가 열리지 않으면 <a href="tel:${esc(OFFICE_TEL)}">${esc(OFFICE_TEL)}</a> 로 보내 주세요.` : '';
+  const hs = paintHours();
+  $('#doneHours').textContent = hs.open ? '' : '지금은 영업시간이 아니라서, 다음 영업시간(월·화·수·목·토 09:00~18:00)에 연락드릴게요.';
+  show(3);
+});
+
+$('#sms').addEventListener('click', () => { location.href = `sms:${OFFICE_TEL.replace(/\D/g,"")}?&body=${encodeURIComponent(text)}`; });
+
+$('#copy').addEventListener('click', async () => {
+  const b = $('#copy');
+  try { await navigator.clipboard.writeText(text); b.textContent = '복사됐어요 ✓'; }
+  catch { const r = document.createRange(); r.selectNodeContents($('#sum')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = '내용을 길게 눌러 복사해 주세요'; }
+  setTimeout(() => b.textContent = '내용 복사하기', 2500);
+});
+
+/* 페이지가 새로 고쳐져도 적던 내용을 되살린다 */
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => M && cur ? {m:M.id, rt, k:cur.id, kept:grab()} : {});
+hot?.ready?.(d => {
+  if (!d?.k || !Object.hasOwn(MODES, d.m) || !RT[d.rt] || cur) return;
+  M = null; openMode(d.m); rt = d.rt; paintRt(); kept = d.kept || {}; openKind(d.k);
+});
+}
+</script>
+</body>
+</html>
