@@ -29,7 +29,7 @@ th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);whit
 th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}
 tr.k{cursor:pointer}tr.k:hover td{background:var(--soft)}
 td button{font:inherit;border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left;white-space:normal}td small{display:block;color:var(--mute);font-size:12px;white-space:normal}
-tr.sel td{background:#FBF1D9}tr.c td{color:#a59b88;text-decoration:line-through}.bd{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;background:#FBEBDD;color:#8a4b12;margin-left:4px;text-decoration:none}
+.bd.of{background:#E8F3EC;color:#1f6f55}tr.sel td{background:#FBF1D9}tr.c td{color:#a59b88;text-decoration:line-through}.bd{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;background:#FBEBDD;color:#8a4b12;margin-left:4px;text-decoration:none}
 .bars{display:flex;gap:4px;align-items:flex-end;height:150px}.bars div{flex:1;min-width:0;white-space:nowrap;text-align:center;font-size:11px;color:var(--mute)}.bars i{display:block;background:var(--c1);border-radius:4px 4px 0 0;margin:2px 1px 3px}
 #kwrap{margin-bottom:12px}#kmap{position:relative;height:min(56vh,480px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}#kwrap.off #kmap{height:auto}
 .kmsg{padding:14px 16px;font-size:14px}.kmsg b{color:var(--tand)}.kmsg input{flex:1 1 200px;min-width:0;font:inherit;font-size:16px;padding:6px 12px;border:1.5px solid var(--tan);border-radius:999px;background:#fff;color:var(--ink)}
@@ -55,7 +55,7 @@ const S={gu:'서구',bl:0,use:'상가',fl:'전체',dong:null,lot:null};
 const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return e?e.toLocaleString()+'억'+(r?' '+r.toLocaleString():''):r.toLocaleString()+'만'};
 const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
 const pp=r=>r.price/r.area*3.3058,ok=r=>!r.cx,st=a=>{const l=a.filter(ok),v=l.filter(r=>!r.share);return{n:l.length,v,p:med(v.map(r=>r.price)),u:med(v.map(pp))}};
-const w=v=>v==null?'-':won(v),nm=r=>D.names[[r.gu,r.dong,r.lot].join('|')];
+const w=v=>v==null?'-':won(v),nm=r=>D.names[[r.gu,r.dong,r.lot].join('|')],ofi=r=>(D.ofi||{})[[r.gu,r.dong,r.lot].join('|')];
 const chips=(id,lab,L,key,cls)=>{$(id).innerHTML=(lab?'<span class="lb">'+lab+'</span>':'')+L.map(([v,t])=>'<button type="button" class="'+cls+(S[key]===v?' on':'')+'" aria-pressed="'+(S[key]===v)+'" data-v="'+v+'">'+t+'</button>').join('');
  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{S[key]=key==='bl'?+b.dataset.v:b.dataset.v;if(key==='gu')S.dong=null;if(key==='gu'||key==='bl')S.lot=null;if(key==='bl')S.fl='전체';draw();const n=$(id).querySelector('[data-v="'+b.dataset.v+'"]');if(n)n.focus({preventScroll:true})})};
 function tbl(head,L,go){return '<div class="tw tall"><table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+L.map((x,i)=>'<tr class="k'+(S.lot&&x.k===S.lot?' sel':'')+'" data-i="'+i+'"><td><button type="button">'+x.t+'</button></td><td>'+x.s.n+'</td><td>'+w(x.s.u)+'</td><td>'+w(x.s.p)+'</td></tr>').join('')+'</table></div>'}
@@ -110,7 +110,7 @@ function draw(){
  const inD=S.dong?base.filter(r=>r.dong===S.dong):base,cur=S.lot?inD.filter(r=>(S.bl?r.road:r.lot)===S.lot):inD;kset(base,inD);
  const uH='3.3㎡당';let L,h,note;
  if(!S.dong){L=grp(base,r=>r.dong).map(a=>({k:a[0].dong,t:esc(a[0].dong),s:st(a)}));h='동별 요약';note='동을 누르면 '+(S.bl?'도로별':'건물별')+' 목록이 나옵니다.'}
- else{L=grp(inD,r=>S.bl?r.road:r.lot).map(a=>{const r=a[0];return{k:S.bl?r.road:r.lot,s:st(a),t:S.bl?esc(r.road||'도로명 없음'):esc(r.dong+' '+r.lot)+'<small>'+esc([bname(r.dong,r.lot),nm(r)&&'아파트 '+nm(r)+' 지번',r.road,r.yr&&r.yr+'년'].filter(Boolean).join(' · '))+'</small>'}});h=S.dong+(S.bl?' 도로별':' 건물별(지번)');note=S.bl?'건물 통째 거래는 지번 일부가 가려져 도로 기준으로 묶었습니다.':'실거래 자료에는 건물 이름이 없어 지번으로 표시하고, 카카오 지도에서 찾은 이름을 함께 적습니다. 누르면 해당 건물 거래만 보입니다.'}
+ else{L=grp(inD,r=>S.bl?r.road:r.lot).map(a=>{const r=a[0];return{k:S.bl?r.road:r.lot,s:st(a),t:S.bl?esc(r.road||'도로명 없음'):esc(r.dong+' '+r.lot)+(ofi(r)!=null?'<span class="bd of">오피스텔 건물 내</span>':'')+'<small>'+esc([bname(r.dong,r.lot)||ofi(r),nm(r)&&'아파트 '+nm(r)+' 지번',r.road,r.yr&&r.yr+'년'].filter(Boolean).join(' · '))+'</small>'}});h=S.dong+(S.bl?' 도로별':' 건물별(지번)');note=S.bl?'건물 통째 거래는 지번 일부가 가려져 도로 기준으로 묶었습니다.':'실거래 자료에는 건물 이름이 없어 지번으로 표시하고, 카카오 지도에서 찾은 이름을 함께 적습니다. 누르면 해당 건물 거래만 보입니다.'}
  L=L.filter(x=>x.s.n).sort((a,b)=>b.s.n-a.s.n);
  $('left').innerHTML='<h2>'+esc(h)+'</h2><p class="note">'+note+'</p>'+(L.length?tbl([S.dong?(S.bl?'도로':'건물'):'동','건수',uH,'중간 거래가'],L):'<p class="note">조건에 맞는 거래가 없습니다.</p>');
  $('left').querySelectorAll('tr.k').forEach(e=>e.onclick=()=>{const k=L[+e.dataset.i].k;if(!S.dong)S.dong=k;else S.lot=S.lot===k?null:k;draw();if(innerWidth<=860)$('right').scrollIntoView({behavior:'smooth'})});
@@ -118,6 +118,7 @@ function draw(){
  $('crumb').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lot=null;if(b.dataset.c==='0')S.dong=null;draw()});
  const s=st(cur),sh=s.n-s.v.length,cn=cur.length-s.n,ttl=S.gu+(S.dong?' '+S.dong:' 전체')+(S.lot?' '+S.lot+(!S.bl&&bname(S.dong,S.lot)?' '+bname(S.dong,S.lot):''):'');
  let o='<h2>'+esc(ttl)+'</h2>';
+ if(S.lot&&!S.bl&&ofi({gu:S.gu,dong:S.dong,lot:S.lot})!=null)o+='<p class="note">오피스텔 건물입니다. 아래는 상가·업무용 등으로 신고된 호실의 거래이고, 오피스텔 호실은 위쪽 오피스텔 메뉴에서 볼 수 있습니다.</p>';
  if(S.lot&&!S.bl)o+='<div class="row"><a class="chip" target="_blank" rel="noopener" href="https://map.kakao.com/?q='+encodeURIComponent('대전 '+S.gu+' '+S.dong+' '+S.lot)+'">카카오맵에서 건물 확인 ↗</a></div>';
  if(!cur.length){$('right').innerHTML=o+'<p class="note">조건에 맞는 거래가 없습니다. 용도나 층을 바꿔 보세요.</p>';return}
  const P=s.v.map(r=>r.price);
