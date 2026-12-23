@@ -850,7 +850,7 @@ const q=i=>document.getElementById(i);
 const IDS=['cash','inc','debt','cap','home','kid','kids','wed','first','rate','yrs','ltv','dsr','st','etc','gu','ar','dong'];
 const hd=document.querySelector('header .hd');
 const nav=document.createElement('div');nav.id='vw';nav.className='tabs';
-nav.innerHTML='<button type="button" class="tab on" data-v="0">실거래 · 매물정보</button><button type="button" class="tab" data-v="1">상담 계산기</button><a class="tab" href="maemul.html" style="text-decoration:none">매물장</a><a class="tab" href="jeopsu.html" target="_blank" rel="noopener" style="text-decoration:none">손님 접수·의뢰 ↗</a>';
+nav.innerHTML='<button type="button" class="tab on" data-v="0">실거래 · 매물정보</button><button type="button" class="tab" data-v="1">상담 계산기</button><a class="tab" href="sangga.html" style="text-decoration:none">상가 실거래</a><a class="tab" href="maemul.html" style="text-decoration:none">매물장</a><a class="tab" href="jeopsu.html" target="_blank" rel="noopener" style="text-decoration:none">손님 접수·의뢰 ↗</a>';
 hd.insertAdjacentElement('afterend',nav);
 function view(v){document.body.classList.toggle('cxon',v===1);nav.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));try{localStorage.setItem('cx:view',v)}catch(e){}if(v===1)calc()}
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(+b.dataset.v)});
