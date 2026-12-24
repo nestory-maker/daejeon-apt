@@ -17,6 +17,17 @@ const LOT=[[350,550],[550,465],[815,387],[912,695],[1040,720],[1080,750],[1130,9
 /* 단지 지면은 정문 도로보다 한 층 높고, 그 아래로 주차장 입구가 뚫려 있음 */
 const DK=5.2,DTOP=[[350,550],[550,465],[815,387],[897,683],[873,690],[902,796],[931,781],[1046,749],[1068,825],[1100,930],[930,985],[890,852],[520,892],[510,735],[420,710],[385,585]];
 const DLOW=[[350,550],[550,465],[815,387],[897,683],[873,690],[876,700],[846,708],[865,777],[895,769],[902,796],[906,794],[919,819],[940,808],[927,783],[931,781],[1046,749],[1068,825],[1100,930],[930,985],[890,852],[520,892],[510,735],[420,710],[385,585]];
+/* 실제 지형 고도(해발 m, SRTM 30m). 가로 x=40부터 140 간격, 세로 y=DY. 0 기준은 정문 앞 도로(약 60m) */
+const DY=[0,175,350,525,700,825,950,1100,1250],DEM=[
+[105,95,87,86,80,71,65,64,63,61,59],[97,88,81,79,75,68,64,62,63,61,59],[88,82,76,73,70,64,61,60,60,60,59],[82,78,75,75,71,67,64,60,59,59,58],[89,93,88,83,80,75,69,62,60,58,58],[100,104,100,91,85,78,72,65,60,58,57],[101,105,106,99,89,80,73,66,60,57,57],[96,99,103,101,93,84,74,68,62,58,58],[93,97,100,100,95,86,75,68,62,58,56]];
+const PEAK=[289,888,114];
+function dem0(x,y){const u=Math.max(0,Math.min(9.999,(x-40)/140));let j=0;while(j<7&&y>DY[j+1])j++;const v=Math.max(0,Math.min(1,(y-DY[j])/(DY[j+1]-DY[j]))),i=Math.floor(u),t=u-i,f=k=>DEM[k][i]*(1-t)+DEM[k][i+1]*t;return f(j)*(1-v)+f(j+1)*v}
+const PB0=PEAK[2]-dem0(PEAK[0],PEAK[1]),dem=(x,y)=>dem0(x,y)+PB0*Math.exp(-((x-PEAK[0])**2+(y-PEAK[1])**2)/(2*95*95))-60;
+const inP=(x,y,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
+const dP=(x,y,P)=>{if(inP(x,y,P))return 0;let m=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy))}return m};
+const RE=[[930,250],[1010,250],[1230,1100],[1150,1100]],RN=[[250,480],[250,390],[640,250],[900,205],[925,265],[650,335]],GR=[[835,382],[955,350],[1040,650],[918,682]],EN=[[895,690],[912,680],[1080,632],[1100,705],[1046,745],[925,765]],EA=[[1010,60],[1500,60],[1500,1000],[1210,1000]];
+/* 평지(도로·공공용지)와 단지 지면에서 약 35m에 걸쳐 실제 고도로 이어 붙임 */
+function ground(x,y){if(inP(x,y,LOT))return -.7;const d0=Math.min(dP(x,y,RE),dP(x,y,RN),dP(x,y,GR),dP(x,y,EN),dP(x,y,EA)),d1=dP(x,y,DTOP),b=((DK-.1)*d0-.6*d1)/(d0+d1||1);let t=Math.min(1,Math.min(d0,d1)/140);t=t*t*(3-2*t);return b+t*(Math.max(-.6,dem(x,y))-b)}
 const typeOf=(l,f)=>l[2]!=='84B'?l[2]:(f>=6&&f<=8)||(f>=12&&f<=14)||(f>=18&&f<=20)?'84B2':'84B1';
 /* 분양가(만원): 안내 책자 공급금액 표 */
 function price(d,h,t,f){
@@ -69,11 +80,11 @@ window.raon3d=function(host){
  let T,ren,cam,scene,root,labels=[],cells=[],raf=0,dead=false,ro;
  const orb={th:0,ph:1,r:200,tx:0,ty:0,tz:0,min:60,max:500},home={};
  function ui(){const b=q('.bar');b.replaceChildren(btn('단지 3D',st.v==='단지',()=>go('단지')),...Object.keys(PLAN).map(k=>btn(k,st.v===k,()=>go(k))));
-  const c=q('.b2');c.replaceChildren(...(st.v==='단지'?[btn('전체',!st.hl&&!st.gate,()=>{st.hl=null;if(st.gate){st.gate=false;if(T)fit()}paint()}),...Object.keys(COL).map(k=>{const x=btn(k+'만',st.hl===k,()=>{st.hl=st.hl===k?null:k;paint()});return x}),btn('정문·주차장',!!st.gate,()=>{st.gate=!st.gate;if(T){fit();if(st.gate)Object.assign(orb,{th:1.98,ph:1.33,r:vw.clientWidth<600?80:70,tx:wx(930),ty:6,tz:wz(752)})}ui();say();draw()})]:[btn('입체로',!st.flat,()=>{st.flat=false;show()}),btn('평면도',st.flat,()=>{st.flat=true;show()})]))}
+  const c=q('.b2');c.replaceChildren(...(st.v==='단지'?[btn('전체',!st.hl&&!st.gate,()=>{st.hl=null;if(st.gate){st.gate=false;if(T)fit()}paint()}),...Object.keys(COL).map(k=>{const x=btn(k+'만',st.hl===k,()=>{st.hl=st.hl===k?null:k;paint()});return x}),...[['gate','정문·주차장'],['hill','뒷산']].map(v=>btn(v[1],st.gate===v[0],()=>{st.gate=st.gate===v[0]?false:v[0];if(T){fit();const m=vw.clientWidth<600;if(st.gate==='gate')Object.assign(orb,{th:1.98,ph:1.33,r:m?80:70,tx:wx(930),ty:6,tz:wz(752)});if(st.gate==='hill')Object.assign(orb,{th:.62,ph:1.42,r:m?400:270,tx:m?-50:-42,ty:34,tz:8})}ui();say();draw()}))]:[btn('입체로',!st.flat,()=>{st.flat=false;show()}),btn('평면도',st.flat,()=>{st.flat=true;show()})]))}
  function say(){const s=st.sel;
   if(st.v!=='단지'){const i=INFO[st.v];info.innerHTML='<b>'+st.v+'</b> · '+i[2]+'세대 · 전용 '+i[0]+'㎡ · 공급 '+i[1]+'㎡<br>방 3개 + 알파룸, 욕실 2개, 드레스룸 (발코니 확장형)';return}
   if(s){const p=price(s.d,s.h,s.t,s.f);info.innerHTML='<i style="background:'+COL[s.t]+'"></i><b>'+s.d+'동 '+s.f+String(s.h).padStart(2,'0')+'호</b> · '+s.t+'<br>분양가 '+won(p)+' · 계약금 5% '+Math.floor(p*.05).toLocaleString()+'만 (확장비 별도)';return}
-  if(st.gate){info.innerHTML='<b>정문·주차장</b> · 정면의 뚫린 곳이 지하주차장 입구이고, 그 앞 원형 구간에서 돌아 나올 수 있습니다.<br>105동은 주차장 입구가 따로 있고, 상가 앞에 어린이 통학차량 승하차 구역이 있습니다.';return}info.innerHTML=st.hl?'<i style="background:'+COL[st.hl]+'"></i><b>'+st.hl+'</b> '+INFO[st.hl][2]+'세대만 진하게 표시했습니다.<br>세대를 누르면 호수와 분양가가 나옵니다.':'<b>세대를 누르면</b> 호수, 타입, 분양가가 나옵니다.<br>좌우로 밀면 돌아가고, ＋－로 확대합니다.'}
+  if(st.gate==='hill'){info.innerHTML='<b>뒷산(운등봉)</b> · 해발 114m이고, 정문 앞 도로(해발 약 60m)보다 50m 남짓 높습니다.<br>아파트로 치면 대략 16~18층 높이입니다. 산은 단지 서쪽과 남쪽, 건양대병원 방향으로 이어집니다.';return}if(st.gate){info.innerHTML='<b>정문·주차장</b> · 정면의 뚫린 곳이 지하주차장 입구이고, 그 앞 원형 구간에서 돌아 나올 수 있습니다.<br>105동은 주차장 입구가 따로 있고, 상가 앞에 어린이 통학차량 승하차 구역이 있습니다.';return}info.innerHTML=st.hl?'<i style="background:'+COL[st.hl]+'"></i><b>'+st.hl+'</b> '+INFO[st.hl][2]+'세대만 진하게 표시했습니다.<br>세대를 누르면 호수와 분양가가 나옵니다.':'<b>세대를 누르면</b> 호수, 타입, 분양가가 나옵니다.<br>좌우로 밀면 돌아가고, ＋－로 확대합니다.'}
  function go(k){st.v=k;st.gate=false;st.sel=null;st.hl=null;build();show()}
  function show(){const f=st.v!=='단지'&&st.flat;pl.hidden=!f;vw.hidden=f;if(f)pl.innerHTML=svg(st.v);ui();say();size()}
  function paint(){ui();say();if(!T||st.v!=='단지')return;const c=new T.Color;cells.forEach(m=>{m.userData.u.forEach((u,i)=>{c.set(COL[u.t]);if(st.hl&&u.t!==st.hl)c.lerp(new T.Color('#EDEBE4'),.86);if(st.sel&&st.sel.k===u.k)c.set('#FFE94A');m.setColorAt(i,c)});m.instanceColor.needsUpdate=true});draw()}
@@ -93,9 +104,10 @@ window.raon3d=function(host){
   const w=(g,x,a)=>{g.fillStyle='#5b6f7d';g.fillRect(x,16,a,34);g.fillStyle='#8fa7b5';g.fillRect(x+2,18,a/2-3,30)};
   const long=mk(g=>{w(g,14,46);w(g,76,78);w(g,170,30);w(g,212,30)}),side=mk(g=>w(g,108,40)),top=new T.MeshLambertMaterial({color:'#fff'});return face=[side,side,top,top,long,long]}
  function site(){
-  const base=new T.Mesh(new T.CircleGeometry(170,72),mat('#A9BC8C'));base.rotation.x=-Math.PI/2;base.position.y=-.6;base.receiveShadow=true;root.add(base);
+  {const R=170,NR=60,NS=160,V=[],I=[],W=[],J=[];for(let i=0;i<=NR;i++)for(let k=0;k<NS;k++){const a=k/NS*Math.PI*2,q=i/NR*R,x=q*Math.cos(a),z=q*Math.sin(a),h=ground(CX+x/M,CY+z/M);V.push(x,h,z);if(i<NR){const n=(k+1)%NS,A=i*NS+k,B=i*NS+n;I.push(A,B,A+NS,B,B+NS,A+NS)}else{const n=(k+1)%NS;W.push(x,h,z,x,-4,z);J.push(k*2,n*2,k*2+1,n*2,n*2+1,k*2+1)}}
+   const mk=(v,i,m)=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(i);g.computeVertexNormals();const o=new T.Mesh(g,m);o.receiveShadow=true;root.add(o);return o};mk(V,I,mat('#9DB47E',{side:T.DoubleSide})).castShadow=true;mk(W,J,mat('#B59F7C',{side:T.DoubleSide}))}
   const road=mat('#8D8F92');
-  slab([[930,250],[1010,250],[1230,1100],[1150,1100]],-.55,.25,road);slab([[250,480],[250,390],[640,250],[900,205],[925,265],[650,335]],-.55,.25,road);slab([[835,382],[955,350],[1040,650],[918,682]],-.5,.3,mat('#8FAE72'));slab(LOT,-.5,.45,mat('#CFC8B8'));
+  slab(RE,-.55,.25,road);slab(RN,-.55,.25,road);slab(GR,-.5,.3,mat('#8FAE72'));slab(LOT,-.5,.45,mat('#CFC8B8'));
   /* 정문 도로, 회전 구간, 주차장 입구 */
   const dark=mat('#3B3D42'),wh=mat('#F4F1EA'),yel=mat('#F2C230'),wall=[mat('#D9D2BF'),mat('#E3DED2')];
   slab([[846,708],[873,690],[905,692],[1075,645],[1092,702],[925,752],[931,781],[940,808],[919,819],[902,796],[865,777]],-.3,.32,mat('#75686A'));
@@ -108,15 +120,12 @@ window.raon3d=function(host){
   slab([[948,751],[978,742],[981,752],[951,761]],0,.12,yel);
   const bus=[[965,750.5]];bus.forEach(c=>{bx(wx(c[0]),wz(c[1]),6.6,2.3,.5,2.3,.296,yel);bx(wx(c[0]),wz(c[1]),5.9,2.36,1.6,.75,.296,mat('#40505C'));bx(wx(c[0]),wz(c[1]),5.6,2.1,.1,.5,.296,dark)});
   for(let i=0;i<8;i++){const y=650+i*7.4,x=1045+i*2;seg(x-6,y+1.8,x+6,y-1.8,.9,-.02,.09,mat(i%2?'#F4F1EA':'#F2C230'))}
-  /* 서·남쪽 숲 언덕 */
-  const HILL=[[350,550]];for(let a=190;a>=58;a-=6)HILL.push([CX+668*Math.cos(a*Math.PI/180),CY+668*Math.sin(a*Math.PI/180)]);HILL.push([1112,1120],[1100,930],[930,985],[890,852],[520,892],[510,735],[420,710],[385,585]);slab(HILL,-.5,DK+.2,mat('#A9BC8C')).castShadow=true;
   G=new T.Group;G.position.y=DK;root.add(G);
   slab([[600,500],[640,470],[760,440],[800,520],[850,690],[800,740],[740,720],[640,620],[590,560]],0,.12,mat('#B9CB98'));slab([[700,655],[790,645],[830,690],[760,735],[705,700]],.12,.1,mat('#E9C95F'));
   bx(wx(773),wz(602),16,9,0,4,-.75,mat('#6F7478'));
-  /* 숲: 부지 밖에만 */
-  const inP=(x,y,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
   let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,tr=[];
-  while(tr.length<430){const x=120+rnd()*1240,y=130+rnd()*1130,dx=wx(x),dz=wz(y);if(Math.hypot(dx,dz)>163)continue;if(inP(x,y,LOT.map(p=>[CX+(p[0]-CX)*1.05,CY+(p[1]-CY)*1.05])))continue;if(x>800&&y<760||x>890+(y-300)*.24||y<480-(x-250)*.36+30)continue;tr.push([dx,dz,.7+rnd()*.7,inP(x,y,HILL)?0:-DK])}
+  /* 숲: 실제 지형에서 정문 도로보다 높은 산자락에만 */
+  for(let n=0;n<6000&&tr.length<760;n++){const x=66+rnd()*1348,y=16+rnd()*1348,dx=wx(x),dz=wz(y);if(Math.hypot(dx,dz)>165||x>1010&&y<900)continue;if(Math.min(dP(x,y,LOT),dP(x,y,RN),dP(x,y,RE),dP(x,y,GR))<15)continue;const h=ground(x,y);if(h<2.5)continue;tr.push([dx,dz,.7+rnd()*.7,h-DK])}
   const ti=new T.InstancedMesh(new T.IcosahedronGeometry(3.2,1),mat('#fff'),tr.length),o=new T.Object3D,c=new T.Color;tr.forEach((t,i)=>{o.position.set(t[0],2.4*t[2]+t[3],t[1]);o.scale.set(t[2],t[2]*1.25,t[2]);o.updateMatrix();ti.setMatrixAt(i,o.matrix);ti.setColorAt(i,c.setHSL(.27+t[2]*.03,.27,.33+((i*37)%10)/90))});ti.castShadow=true;ti.receiveShadow=true;G.add(ti);
   const L=54.5*M,D=33*M,geo=new T.BoxGeometry(L-.12,FH-.38,D),sl=new T.BoxGeometry(L+.35,.38,D+.7),us=[];
   LINES.forEach(l=>{const a=-Math.atan2(l[6],l[5]);for(let f=l[7];f<=l[8];f++)us.push({d:l[0],h:l[1],f,t:typeOf(l,f),k:l[0]+'-'+l[1]+'-'+f,x:wx(l[3]),z:wz(l[4]),a});
@@ -126,8 +135,8 @@ window.raon3d=function(host){
   m.userData.u=us;m.castShadow=n.castShadow=m.receiveShadow=true;G.add(m,n);cells=[m];
   CORES.forEach(k=>bx(wx(k[1]),wz(k[2]),k[5]*M,k[6]*M,0,k[7]*FH+2.6,-Math.atan2(k[4],k[3]),mat('#DAD5C9')));
   [[101,597,785,25],[102,470,582,20],[103,685,532,20],[104,800,800,24],[105,1010,850,15]].forEach(d=>label(d[0]+'동',wx(d[1]),d[3]*FH+9+DK,wz(d[2])));
-  label('도솔초',wx(1175),2,wz(480),'s');label('공공시설용지',wx(935),1,wz(500),'s');label('주출입구',wx(1100),1,wz(676),'s');label('상가',wx(1012),7,wz(762),'s');label('지하주차장 입구',wx(880),9.5,wz(712),'s d');label('회전 구간',wx(901),.6,wz(728),'s d');label('105동 주차장 입구',wx(918),7,wz(790),'s d');label('어린이 승하차',wx(965),4.4,wz(750),'s d');
-  Object.assign(home,{th:.12,ph:.98,r:264,tx:2,ty:21,tz:2,min:38,max:420})}
+  label('운등봉 해발 114m',wx(PEAK[0]),64,wz(PEAK[1]));label('건양대병원 방향',wx(330),ground(330,1180)+13,wz(1180),'s');label('도솔초',wx(1175),2,wz(480),'s');label('공공시설용지',wx(935),1,wz(500),'s');label('주출입구',wx(1100),1,wz(676),'s');label('상가',wx(1012),7,wz(762),'s');label('지하주차장 입구',wx(880),9.5,wz(712),'s d');label('회전 구간',wx(901),.6,wz(728),'s d');label('105동 주차장 입구',wx(918),7,wz(790),'s d');label('어린이 승하차',wx(965),4.4,wz(750),'s d');
+  Object.assign(home,{th:1.12,ph:1.08,r:285,tx:-14,ty:24,tz:6,min:38,max:420})}
  function plan(k){const P=PLAN[k],b=bb(P),s=.025,mx=(b[0]+b[2])/2,my=(b[1]+b[3])/2,X=x=>(x-mx)*s,Z=y=>(y-my)*s,add=(r,y,h,m,c)=>bx(X((r[0]+r[2])/2),Z((r[1]+r[3])/2),(r[2]-r[0])*s,(r[3]-r[1])*s,y,h,0,m,c);
   const fm=FL.map(c=>c&&mat(c)),wm=mat('#8C8272'),gl=mat('#9CCBE0',{transparent:true,opacity:.55}),fx=mat('#FFFDF8');
   P.out.forEach(r=>add(r,-.25,.2,mat('#B9B09E')));P.rooms.forEach((r,i)=>add(r.slice(1,5),-.05,.05+i*.0004,fm[r[5]||1],false));P.door.forEach(r=>add(r,-.05,.056,fm[1],false));P.fix.forEach(r=>add(r,0,.75,fx));walls(P).forEach(r=>add(r,-.05,1.45,wm));P.win.forEach(r=>{add(r,-.05,.5,wm);add(r,.45,.85,gl,false)});
@@ -135,11 +144,11 @@ window.raon3d=function(host){
   Object.assign(home,{th:0,ph:.62,r:19.5,tx:0,ty:0,tz:.5,min:7,max:34})}
  function fit(){Object.assign(orb,home);const a=vw.clientWidth/vw.clientHeight;const n=st.v==='단지'?1.22:1.4;if(a<n)orb.r*=Math.min(2.1,n/a)}
  function build(){if(!T)return;clear();st.v==='단지'?site():plan(st.v);const big=st.v==='단지';cam.near=big?5:.5;cam.far=big?900:120;
-  const L=scene.userData.sun,k=big?1:.075;L.position.set(-95*k,150*k,85*k);const c=L.shadow.camera;c.left=c.bottom=-150*k;c.right=c.top=150*k;c.near=10*k;c.far=420*k;c.updateProjectionMatrix();L.shadow.bias=big?-.0012:-.0006;L.shadow.normalBias=big?.3:.02;
+  const L=scene.userData.sun,k=big?1:.075;big?L.position.set(105,150,62):L.position.set(-95*k,150*k,85*k);const c=L.shadow.camera;c.left=c.bottom=-150*k;c.right=c.top=150*k;c.near=10*k;c.far=420*k;c.updateProjectionMatrix();L.shadow.bias=big?-.0012:-.0006;L.shadow.normalBias=big?.3:.02;
   vw.hidden=false;fit();cam.updateProjectionMatrix();if(big)paint();draw()}
  function init(){if(dead||!host.isConnected)return;T=window.THREE;try{ren=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){vw.innerHTML='<p class="note" style="padding:14px">이 기기에서는 3D를 볼 수 없습니다. 타입을 누르면 평면도를 볼 수 있습니다.</p>';T=null;st.flat=true;return}
   ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;vw.prepend(ren.domElement);
-  scene=new T.Scene;cam=new T.PerspectiveCamera(36,1,1,900);scene.add(new T.HemisphereLight('#ffffff','#a89c84',.5));const sun=new T.DirectionalLight('#fff1d6',.56);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);scene.userData.sun=sun;const f2=new T.DirectionalLight('#eaf1ff',.34);f2.position.set(90,50,-80);scene.add(f2);
+  scene=new T.Scene;cam=new T.PerspectiveCamera(36,1,1,900);scene.add(new T.HemisphereLight('#ffffff','#a89c84',.5));const sun=new T.DirectionalLight('#fff1d6',.56);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);scene.userData.sun=sun;const f2=new T.DirectionalLight('#eaf1ff',.22);f2.position.set(90,50,-80);scene.add(f2);
   ro=new ResizeObserver(size);ro.observe(vw);build();size();fit();draw()}
  function kill(){if(dead)return;dead=true;if(box.classList.contains('big'))document.body.style.overflow='';cancelAnimationFrame(raf);if(ro)ro.disconnect();removeEventListener('keydown',esc);if(ren){ren.dispose();ren.forceContextLoss()}ren=null;if(live===kill)live=null}
  live=kill;
