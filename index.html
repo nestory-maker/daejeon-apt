@@ -169,6 +169,7 @@ main>.card{min-width:0}@media(max-width:860px){main{grid-template-columns:minmax
 <main><section class="card" id="lsec"><div id="kwrap"><div id="kmap"></div></div><div id="left"></div></section><section class="card" id="right"></section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="data.js"></script>
+<script src="kakao-key.js"></script><script src="nearby.js"></script>
 <script>
 const G=window.G_DATA;
 const MONTHS=[];for(let i=0;i<13;i++){const d=new Date(2025,10+i,1);MONTHS.push(d.getFullYear()*100+d.getMonth()+1)}
@@ -213,7 +214,7 @@ const PCOL=['#8FC2A8','#5BA383','#378563','#1F6F55','#0E4632'];
 function pscale(){const m=pmode();if(m==='n')return null;const v=KM.items.filter(i=>!i.mark&&KM.geo[gkey(i)]).map(pval).filter(x=>x!=null).sort((a,b)=>a-b);if(v.length<2)return null;
  const q=k=>v[Math.min(v.length-1,Math.floor(v.length*k))];const cut=[q(.2),q(.4),q(.6),q(.8)];return{min:v[0],max:v[v.length-1],cut,col:x=>{let k=0;while(k<4&&x>=cut[k])k++;return PCOL[k]}}}
 function gsave(){try{localStorage.setItem('kgeo1',JSON.stringify(KM.geo))}catch(e){}}
-function kkey(){let k=KAKAO_KEY;if(!k||k.indexOf('여기')===0){try{k=localStorage.getItem('kakaoKey')||''}catch(e){k=''}}return k.trim()}
+function kkey(){let k=KAKAO_KEY;if(!k||k.indexOf('여기')===0){k=window.KAKAO_KEY_OF?KAKAO_KEY_OF():''}return k.trim()}
 function kmsg(kind){
  const o=location.origin&&location.origin!=='null'?location.origin:'(파일로 열면 동작하지 않아요)';
  let h='';
@@ -465,7 +466,7 @@ function kpoi(){if(!KM.map)return;(KM.pov||[]).forEach(o=>o.setMap(null));KM.pov
   const o=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(p.pos[0],p.pos[1]),content:el,xAnchor:.5,yAnchor:1,clickable:true,zIndex:7});o.setMap(KM.map);KM.pov.push(o)})}
 function pfit(){if(!KM.map)return false;const b=new kakao.maps.LatLngBounds();let k=0;const c=KM.geo[POIV.gk];if(c){b.extend(new kakao.maps.LatLng(c[0],c[1]));k++}
  POIV.list.forEach(p=>{if(p.pos&&!POIV.hide[p.cat]){b.extend(new kakao.maps.LatLng(p.pos[0],p.pos[1]));k++}});if(k<2)return false;KM.touched=true;KM.map.setBounds(b,60,40,40,40);return true}
-function notesBox(){return '<details id="ntd" class="ntd"><summary id="nts"></summary><div id="nt"></div></details>'}
+function notesBox(){return '<div id="nbx"></div><details id="ntd" class="ntd"><summary id="nts"></summary><div id="nt"></div></details>'}
 function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 function lbUrl(u){const o=lbOpen('one','<img class="onei" alt="" src="'+esc(u)+'">');o.onclick=lbClose}
 function phHTML(arr,kind,i){const a=arr||[];return '<div class="pg">'+a.map((id,k)=>'<span class="pgt">'+phImg(id)+'<button type="button" class="pgx" data-px="'+kind+':'+i+':'+k+'" aria-label="사진 삭제">×</button></span>').join('')+'<label class="pgu">📷 사진 추가<input type="file" accept="image/*" multiple hidden data-up="'+kind+':'+i+'"></label></div>'}
@@ -499,6 +500,7 @@ function initNotes(c,d){
  const commit=()=>{n.updated=new Date().toISOString();sum();saveNote(key,n)};
  const hit=x=>S.hl&&x.no&&nz(x.no)===nz(S.hl);
  const psr={};
+ if(window.NEARBY)NEARBY($('nbx'),{key:'C|'+g.name+'|'+d.name+'|'+c.name,pos:()=>KM.geo['C|'+g.name+'|'+d.name+'|'+c.name]});
  POIV.key=key;POIV.list=n.poi;POIV.gk='C|'+g.name+'|'+d.name+'|'+c.name;
  const poiItem=(p,i,C)=>{const ok=!!p.pos,ds=pdist(p),R=psr[p.id];
   return '<div class="pi" data-pi="'+i+'" data-pid="'+esc(p.id)+'"><div class="r1"><select class="pem" data-p="em" aria-label="지도 아이콘">'+C.ems.map(([e,l])=>'<option value="'+e+'"'+((p.em||C.em)===e?' selected':'')+'>'+e+' '+l+'</option>').join('')+'</select><input class="pnm" data-p="name" placeholder="'+esc(C.ph)+'" value="'+esc(p.name)+'"><button type="button" class="px" data-pdel="'+i+'" aria-label="항목 삭제">✕</button></div>'+

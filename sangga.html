@@ -43,6 +43,7 @@ td button{font:inherit;border:0;background:none;padding:0;color:inherit;cursor:p
 <div class="crumb" id="crumb"></div>
 <main><section class="card"><div id="kwrap"><div id="kmap"></div><div id="ks"></div></div><div id="left"></div></section><section class="card" id="right"><p class="note">자료를 불러오는 중…</p></section></main>
 <script src="nav.js" data-page="sangga"></script>
+<script src="kakao-key.js"></script><script src="nearby.js"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -67,7 +68,7 @@ function nest(t){t=String(t);const fs=t.length<=2?12:t.length===3?10:8.5,W=[16.5
 function kmsg(kind){$('kwrap').classList.add('off');
  $('kmap').innerHTML='<div class="kmsg">'+(kind==='key'?'<b>지도를 보려면 카카오 JavaScript 키가 필요합니다</b><p class="note">아파트 화면에서 이미 넣은 브라우저라면 자동으로 나옵니다. 입력한 키는 이 브라우저에만 저장됩니다.</p><div class="row"><input id="kk" type="text" placeholder="JavaScript 키 붙여넣기" aria-label="카카오 JavaScript 키" autocomplete="off"><button class="chip on" id="kks" type="button">저장</button></div>':'<b>카카오맵을 불러오지 못했어요</b><p class="note">새로고침해도 안 되면 Kakao Developers의 JavaScript SDK 도메인에 <code>'+esc(location.origin)+'</code> 이 등록돼 있는지 확인해 주세요. 아래 목록은 지도 없이도 쓸 수 있습니다.</p><button class="chip" id="kkr" type="button">키 다시 입력</button>')+'</div>';
  const s=$('kks'),r=$('kkr');if(s)s.onclick=()=>{const v=$('kk').value.trim();if(!v)return;try{localStorage.setItem('kakaoKey',v)}catch(e){}kload()};if(r)r.onclick=()=>kmsg('key')}
-function kload(){if(KM.loading||KM.ready)return;let k='';try{k=(localStorage.getItem('kakaoKey')||'').trim()}catch(e){}if(!k){if(!$('kk'))kmsg('key');return}
+function kload(){if(KM.loading||KM.ready)return;let k='';k=window.KAKAO_KEY_OF?KAKAO_KEY_OF():'';if(!k){if(!$('kk'))kmsg('key');return}
  KM.loading=true;$('kwrap').classList.remove('off');$('kmap').innerHTML='<div class="kmsg">지도를 불러오는 중…</div>';let dead=false;
  const fail=()=>{if(!KM.ready&&!dead){dead=true;KM.failed=true;KM.loading=false;kmsg('fail')}},s=document.createElement('script');
  s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(k)+'&libraries=services&autoload=false';
@@ -120,6 +121,8 @@ function draw(){
  let o='<h2>'+esc(ttl)+'</h2>';
  if(S.lot&&!S.bl&&ofi({gu:S.gu,dong:S.dong,lot:S.lot})!=null)o+='<p class="note">오피스텔 건물입니다. 아래는 상가·업무용 등으로 신고된 호실의 거래이고, 오피스텔 호실은 위쪽 오피스텔 메뉴에서 볼 수 있습니다.</p>';
  if(S.lot&&!S.bl)o+='<div class="row"><a class="chip" target="_blank" rel="noopener" href="https://map.kakao.com/?q='+encodeURIComponent('대전 '+S.gu+' '+S.dong+' '+S.lot)+'">카카오맵에서 건물 확인 ↗</a></div>';
+ const nbo=S.dong&&S.lot&&!S.bl?{key:'L|'+S.gu+'|'+S.dong+'|'+S.lot,pos:()=>KM.geo['L|'+S.gu+'|'+S.dong+'|'+S.lot]}:S.dong&&S.bl?{key:'R|'+S.gu+'|'+S.dong+'|'+(S.lot||''),pos:()=>S.lot?null:KM.geo['D|'+S.gu+'|'+S.dong],addr:'대전광역시 '+S.gu+' '+(S.lot||S.dong),note:'지번이 가려진 자료라 '+(S.lot||S.dong)+' 기준 대략 위치에서 찾았습니다.'}:null;
+ if(nbo)o+='<div id="nbx"></div>';
  if(!cur.length){$('right').innerHTML=o+'<p class="note">조건에 맞는 거래가 없습니다. 용도나 층을 바꿔 보세요.</p>';return}
  const P=s.v.map(r=>r.price);
  o+='<div class="kpis">'+[[s.n+'건','거래 건수'],[w(s.u),'3.3㎡당 중간값'],[w(s.p),'중간 거래가'],[P.length?won(Math.max(...P)):'-','최고가']].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('')+'</div>'
@@ -130,7 +133,7 @@ function draw(){
  if(!S.bl&&S.fl==='전체'){const F=Object.keys(FG).slice(1).map(f=>[f,st(cur.filter(FG[f]))]).filter(x=>x[1].n);o+='<div class="sec">층별 가격</div><div class="tw"><table><tr><th>층</th><th>건수</th><th>'+uH+'</th><th>중간 거래가</th></tr>'+F.map(([f,x])=>'<tr><td>'+f+'</td><td>'+x.n+'</td><td>'+w(x.u)+'</td><td>'+w(x.p)+'</td></tr>').join('')+'</table></div>'}
  o+='<div class="sec">거래 내역'+(cn?' <span style="font-weight:400;color:var(--mute)">(취소선: 해제 '+cn+'건)</span>':'')+'</div><div class="tw tall"><table><tr><th>계약일 · 위치</th>'+(S.bl?'':'<th>층</th>')+'<th>거래금액</th><th>'+uH+'</th><th>'+(S.bl?'연면적':'전용')+'㎡</th>'+(S.bl?'<th>대지㎡</th>':'')+'<th>용도</th><th>건축</th><th>형태</th></tr>'
  +cur.map(r=>{const d=String(r.date);return '<tr'+(r.cx?' class="c"':'')+'><td>'+d.slice(2,4)+'.'+d.slice(4,6)+'.'+d.slice(6)+(r.share?'<span class="bd">지분</span>':'')+'<small>'+esc(r.dong+' '+r.lot+(r.road?' · '+r.road:''))+'</small></td>'+(S.bl?'':'<td>'+(r.fl==null?'-':r.fl<0?'지하'+-r.fl:r.fl)+'</td>')+'<td>'+won(r.price)+'</td><td>'+won(pp(r))+'</td><td>'+r.area+'</td>'+(S.bl?'<td>'+(r.land==null?'-':r.land)+'</td>':'')+'<td>'+esc(r.use.replace('제1종근린생활','1종근생').replace('제2종근린생활','2종근생'))+'<small>'+esc(r.zone)+'</small></td><td>'+(r.yr||'-')+'</td><td>'+esc(r.tr)+'</td></tr>'}).join('')+'</table></div><p class="note">자료: 국토교통부 실거래가 공개시스템 상업업무용 매매, 계약일 '+D.from+' ~ '+D.to+'. 참고용 자료이며 법적 효력이 없습니다. 신고·해제에 따라 내용이 바뀔 수 있습니다.</p>';
- $('right').innerHTML=o}
+ $('right').innerHTML=o;if(nbo&&window.NEARBY)NEARBY($('nbx'),nbo)}
 draw();
 })();
 </script></body></html>

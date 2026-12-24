@@ -29,7 +29,7 @@ const pos=i=>KM.geo[i.gk],bname=(d,l)=>{const p=KM.geo['L|'+S.gu+'|'+d+'|'+l];re
 function kmsg(kind){$('kwrap').classList.add('off');
  $('kmap').innerHTML='<div class="kmsg">'+(kind==='key'?'<b>지도를 보려면 카카오 JavaScript 키가 필요합니다</b><p class="note">아파트 화면에서 이미 넣은 브라우저라면 자동으로 나옵니다. 입력한 키는 이 브라우저에만 저장됩니다.</p><div class="row"><input id="kk" type="text" placeholder="JavaScript 키 붙여넣기" aria-label="카카오 JavaScript 키" autocomplete="off"><button class="chip on" id="kks" type="button">저장</button></div>':'<b>카카오맵을 불러오지 못했어요</b><p class="note">새로고침해도 안 되면 Kakao Developers의 JavaScript SDK 도메인에 <code>'+esc(location.origin)+'</code> 이 등록돼 있는지 확인해 주세요. 아래 목록은 지도 없이도 쓸 수 있습니다.</p><button class="chip" id="kkr" type="button">키 다시 입력</button>')+'</div>';
  const s=$('kks'),r=$('kkr');if(s)s.onclick=()=>{const v=$('kk').value.trim();if(!v)return;try{localStorage.setItem('kakaoKey',v)}catch(e){}kload()};if(r)r.onclick=()=>kmsg('key')}
-function kload(){if(KM.loading||KM.ready)return;let k='';try{k=(localStorage.getItem('kakaoKey')||'').trim()}catch(e){}if(!k){if(!$('kk'))kmsg('key');return}
+function kload(){if(KM.loading||KM.ready)return;let k='';k=window.KAKAO_KEY_OF?KAKAO_KEY_OF():'';if(!k){if(!$('kk'))kmsg('key');return}
  KM.loading=true;$('kwrap').classList.remove('off');$('kmap').innerHTML='<div class="kmsg">지도를 불러오는 중…</div>';let dead=false;
  const fail=()=>{if(!KM.ready&&!dead){dead=true;KM.failed=true;KM.loading=false;kmsg('fail')}},s=document.createElement('script');
  s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(k)+'&libraries=services&autoload=false';
@@ -82,6 +82,8 @@ function draw(){
  const s=st(cur),cn=cur.length-s.n,v=s.v;
  let o='<h2>'+esc(S.lot?(ROAD?S.dong+' ':'')+nm(S.dong,S.lot):S.gu+(S.dong?' '+S.dong:' 전체'))+' <span style="font-size:15px">'+S.m+'</span></h2>';
  if(S.lot&&!ROAD)o+='<p class="note">'+esc(S.gu+' '+S.dong+' '+S.lot)+(cur[0]&&cur[0].yr?' · '+cur[0].yr+'년':'')+'</p><div class="row"><a class="chip" target="_blank" rel="noopener" href="https://map.kakao.com/?q='+encodeURIComponent('대전 '+S.gu+' '+S.dong+' '+S.lot)+'">카카오맵에서 건물 확인 ↗</a></div>';
+ const nbo=S.dong&&(S.lot||ROAD)?(ROAD?{key:'R|'+S.gu+'|'+S.dong+'|'+(S.lot||''),pos:()=>S.lot?null:KM.geo['D|'+S.gu+'|'+S.dong],addr:'대전광역시 '+S.gu+' '+(S.lot||S.dong),note:S.lot?'지번이 가려진 자료라 '+S.lot+' 기준 대략 위치에서 찾았습니다.':'지번이 가려진 자료라 '+S.dong+' 중심에서 찾았습니다.'}:{key:'L|'+S.gu+'|'+S.dong+'|'+S.lot,pos:()=>KM.geo['L|'+S.gu+'|'+S.dong+'|'+S.lot]}):null;
+ if(nbo)o+='<div id="nbx"></div>';
  if(!cur.length){$('right').innerHTML=o+'<p class="note">조건에 맞는 거래가 없습니다. 거래 종류나 면적을 바꿔 보세요.</p>';return}
  const mx=a=>a.length?won(Math.max(...a)):'-';
  o+='<div class="kpis">'+(W()?[[s.n+'건','계약 건수'],[w(s.p),'중간 보증금'],[w(s.u),'중간 월세'],[mx(v.map(r=>r.mon)),'최고 월세']]:[[s.n+'건',sale?'거래 건수':'계약 건수'],[w(s.u),'3.3㎡당 중간값'],[w(s.p),pH()],[mx(v.map(r=>r.price)),sale?'최고가':'최고 보증금']]).map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('')+'</div>'
@@ -95,6 +97,6 @@ function draw(){
  o+='<div class="sec">'+(sale?'거래':'계약')+' 내역'+(cn?' <span style="font-weight:400;color:var(--mute)">(취소선: 해제 '+cn+'건)</span>':'')+'</div>'+table(['계약일 · '+(ROAD?'위치':'건물'),...(ROAD?[]:['층']),sale?'거래금액':'보증금',...(W()?['월세']:[uH()]),(ROAD?aH+' ㎡':'전용㎡'),...(sale?[...(ROAD?['대지㎡','종류','건축']:[]),'형태']:[...(ROAD?['건축']:[]),'구분','계약기간'])],
  cur.slice(0,max).map(r=>{const d=String(r.date);return '<tr'+(r.cx?' class="c"':'')+'><td>'+d.slice(2,4)+'.'+d.slice(4,6)+'.'+d.slice(6)+(S.lot?'':'<small>'+esc((ROAD?r.dong+' ':'')+nm(r.dong,r.lot))+'</small>')+'</td>'+(ROAD?'':'<td>'+(r.fl==null?'-':r.fl<0?'지하'+-r.fl:r.fl)+'</td>')+'<td>'+won(r.price)+'</td><td>'+(W()?r.mon.toLocaleString()+'만':won(pp(r)))+'</td><td>'+r.area+'</td>'+(ROAD?(sale?'<td>'+r.land+'</td><td>'+esc(r.ty)+'</td>':'')+'<td>'+(r.yr||'-')+'</td>':'')+(sale?'<td>'+esc(r.tr)+'</td>':'<td>'+(r.kind===1?'<span class="nw">신규</span>':KN[r.kind])+(r.right?'<small>갱신권 사용</small>':'')+(r.pd!=null?'<small>종전 '+won(r.pd)+(r.pm?' / '+r.pm+'만':'')+'</small>':'')+'</td><td>'+esc(String(r.term||'-').replace(/(\d{2})(\d{2})(\d{2})~(\d{2})(\d{2})(\d{2})/,'$2.$3~$5.$6'))+'</td>')+'</tr>'}).join(''),1)
  +(cur.length>max?'<p class="note">최근 '+max+'건만 보여 줍니다. 동이나 '+(ROAD?'도로':'건물')+', 면적을 고르면 나머지도 볼 수 있습니다.</p>':'')+'<p class="note">자료: 국토교통부 실거래가 공개시스템 '+C0.name+' 매매·전월세, 계약일 '+D.from+' ~ '+D.to+'. 참고용 자료이며 법적 효력이 없습니다. 신고·해제에 따라 내용이 바뀔 수 있습니다.</p>';
- $('right').innerHTML=o}
+ $('right').innerHTML=o;if(nbo&&window.NEARBY)NEARBY($('nbx'),nbo)}
 draw();
 })();
