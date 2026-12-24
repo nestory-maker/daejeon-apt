@@ -15,7 +15,7 @@ function one(PL,at,r){return new Promise(ok=>{const [,how,q,rad,n,fil,o={}]=r,S=
  const cb=(d,st,pg)=>{if(st===S.Status.ZERO_RESULT&&!got.length)return fin({L:[],n:0});if(st===S.Status.ERROR&&!got.length)return fin({err:1});
   got=got.concat(st===S.Status.OK&&d||[]);
   if(fil&&got.filter(fil).length<n&&++pgn<3&&pg&&pg.hasNextPage){try{pg.nextPage();return}catch(e){}}
-  const L=got.filter(p=>!fil||fil(p)).map(p=>({n:p.place_name,u:p.place_url,d:+p.distance})).filter(p=>p.d>=0&&p.d<=rad).sort((a,b)=>a.d-b.d);fin({L:L.slice(0,n),n:fil?L.length:pg&&pg.totalCount||L.length})};
+  const L=got.filter(p=>!fil||fil(p)).map(p=>({n:p.place_name,u:p.place_url,d:+p.distance})).filter(p=>p.d>=0&&p.d<=rad).sort((a,b)=>a.d-b.d);fin({L:L.slice(0,n).filter((p,i)=>!i||p.d<=1000),n:fil?L.length:pg&&pg.totalCount||L.length})};
  const op={location:at,radius:rad,sort:S.SortBy.DISTANCE};if(o.code)op.category_group_code=o.code;
  try{how==='c'?PL.categorySearch(q,cb,op):PL.keywordSearch(q,cb,op)}catch(e){fin({err:1})}})}
 async function look(pos,live){const PL=new kakao.maps.services.Places,at=new kakao.maps.LatLng(pos[0],pos[1]),J=GR.flatMap((g,i)=>g[1].map(r=>[i,r])),out=GR.map(()=>[]);
