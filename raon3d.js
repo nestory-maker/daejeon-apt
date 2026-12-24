@@ -104,8 +104,8 @@ window.raon3d=function(host){
   const w=(g,x,a)=>{g.fillStyle='#5b6f7d';g.fillRect(x,16,a,34);g.fillStyle='#8fa7b5';g.fillRect(x+2,18,a/2-3,30)};
   const long=mk(g=>{w(g,14,46);w(g,76,78);w(g,170,30);w(g,212,30)}),side=mk(g=>w(g,108,40)),top=new T.MeshLambertMaterial({color:'#fff'});return face=[side,side,top,top,long,long]}
  function site(){
-  {const R=170,NR=60,NS=160,V=[],I=[],W=[],J=[];for(let i=0;i<=NR;i++)for(let k=0;k<NS;k++){const a=k/NS*Math.PI*2,q=i/NR*R,x=q*Math.cos(a),z=q*Math.sin(a),h=ground(CX+x/M,CY+z/M);V.push(x,h,z);if(i<NR){const n=(k+1)%NS,A=i*NS+k,B=i*NS+n;I.push(A,B,A+NS,B,B+NS,A+NS)}else{const n=(k+1)%NS;W.push(x,h,z,x,-4,z);J.push(k*2,n*2,k*2+1,n*2,n*2+1,k*2+1)}}
-   const mk=(v,i,m)=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(i);g.computeVertexNormals();const o=new T.Mesh(g,m);o.receiveShadow=true;root.add(o);return o};mk(V,I,mat('#9DB47E',{side:T.DoubleSide})).castShadow=true;mk(W,J,mat('#B59F7C',{side:T.DoubleSide}))}
+  {const R=170,NR=60,NS=160,V=[],I=[],C=[],W=[],J=[];for(let i=0;i<=NR;i++)for(let k=0;k<NS;k++){const a=k/NS*Math.PI*2,q=i/NR*R,x=q*Math.cos(a),z=q*Math.sin(a),h=ground(CX+x/M,CY+z/M);V.push(x,h,z);const px=CX+x/M,py=CY+z/M,w=px>1010&&py<900?0:Math.max(0,Math.min(1,(h-.6)/2.5));C.push(.33-.24*w,.46-.28*w,.21-.14*w);if(i<NR){const n=(k+1)%NS,A=i*NS+k,B=i*NS+n;I.push(A,B,A+NS,B,B+NS,A+NS)}else{const n=(k+1)%NS;W.push(x,h,z,x,-4,z);J.push(k*2,n*2,k*2+1,n*2,n*2+1,k*2+1)}}
+   const mk=(v,i,m,cl)=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(v,3));if(cl)g.setAttribute('color',new T.Float32BufferAttribute(cl,3));g.setIndex(i);g.computeVertexNormals();const o=new T.Mesh(g,m);o.receiveShadow=true;root.add(o);return o};mk(V,I,mat('#fff',{side:T.DoubleSide,vertexColors:true}),C).castShadow=true;mk(W,J,mat('#B59F7C',{side:T.DoubleSide}))}
   const road=mat('#8D8F92');
   slab(RE,-.55,.25,road);slab(RN,-.55,.25,road);slab(GR,-.5,.3,mat('#8FAE72'));slab(LOT,-.5,.45,mat('#CFC8B8'));
   /* 정문 도로, 회전 구간, 주차장 입구 */
@@ -125,8 +125,11 @@ window.raon3d=function(host){
   bx(wx(773),wz(602),16,9,0,4,-.75,mat('#6F7478'));
   let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,tr=[];
   /* 숲: 실제 지형에서 정문 도로보다 높은 산자락에만 */
-  for(let n=0;n<6000&&tr.length<760;n++){const x=66+rnd()*1348,y=16+rnd()*1348,dx=wx(x),dz=wz(y);if(Math.hypot(dx,dz)>165||x>1010&&y<900)continue;if(Math.min(dP(x,y,LOT),dP(x,y,RN),dP(x,y,RE),dP(x,y,GR))<15)continue;const h=ground(x,y);if(h<2.5)continue;tr.push([dx,dz,.7+rnd()*.7,h-DK])}
-  const ti=new T.InstancedMesh(new T.IcosahedronGeometry(3.2,1),mat('#fff'),tr.length),o=new T.Object3D,c=new T.Color;tr.forEach((t,i)=>{o.position.set(t[0],2.4*t[2]+t[3],t[1]);o.scale.set(t[2],t[2]*1.25,t[2]);o.updateMatrix();ti.setMatrixAt(i,o.matrix);ti.setColorAt(i,c.setHSL(.27+t[2]*.03,.27,.33+((i*37)%10)/90))});ti.castShadow=true;ti.receiveShadow=true;G.add(ti);
+  const clr=(x,y)=>Math.min(dP(x,y,LOT),dP(x,y,RN),dP(x,y,RE),dP(x,y,GR),dP(x,y,EN)),GP=17.2;
+  for(let j=0,y=20;y<1364;y+=GP*.87,j++)for(let i=0,x=66+(j%2)*GP/2;x<1414;x+=GP,i++){const X=x+(rnd()-.5)*9,Y=y+(rnd()-.5)*9,q=rnd(),v=rnd(),dx=wx(X),dz=wz(Y);if(Math.hypot(dx,dz)>167.5||X>1010&&Y<900||clr(X,Y)<13)continue;const h=ground(X,Y);if(h<1.2)continue;tr.push([dx,dz,.72+q*.5,h-DK,v])}
+  const o=new T.Object3D,c=new T.Color,grow=(L,g,f)=>{const m=new T.InstancedMesh(g,mat('#fff'),L.length);L.forEach((t,i)=>{f(t);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c)});m.castShadow=m.receiveShadow=true;G.add(m)};
+  grow(tr.filter(t=>t[4]<.8),new T.IcosahedronGeometry(3.3,1),t=>{o.rotation.set(0,t[4]*20,0);o.position.set(t[0],2.9*t[2]+t[3],t[1]);o.scale.set(t[2]*1.08,t[2]*(1+t[4]*.5),t[2]*1.08);c.setHSL(.25+t[4]*.08,.3+t[4]*.12,.22+((t[4]*997)%1)*.1)});
+  grow(tr.filter(t=>t[4]>=.8),new T.ConeGeometry(2.7,9.5,8),t=>{o.rotation.set(0,t[4]*40,0);o.position.set(t[0],5.2*t[2]+t[3],t[1]);o.scale.setScalar(t[2]*1.05);c.setHSL(.37,.3,.17+((t[4]*997)%1)*.06)});
   const L=54.5*M,D=33*M,geo=new T.BoxGeometry(L-.12,FH-.38,D),sl=new T.BoxGeometry(L+.35,.38,D+.7),us=[];
   LINES.forEach(l=>{const a=-Math.atan2(l[6],l[5]);for(let f=l[7];f<=l[8];f++)us.push({d:l[0],h:l[1],f,t:typeOf(l,f),k:l[0]+'-'+l[1]+'-'+f,x:wx(l[3]),z:wz(l[4]),a});
    if(l[7]>1){const h=(l[7]-1)*FH;[-.42,0,.42].forEach(p=>[-.36,.36].forEach(r=>{const X=p*L,Z=r*D;bx(wx(l[3])+X*Math.cos(a)+Z*Math.sin(a),wz(l[4])-X*Math.sin(a)+Z*Math.cos(a),.8,.8,0,h,a,mat('#BFB9AC'))}))}
@@ -145,9 +148,9 @@ window.raon3d=function(host){
  function fit(){Object.assign(orb,home);const a=vw.clientWidth/vw.clientHeight;const n=st.v==='단지'?1.22:1.4;if(a<n)orb.r*=Math.min(2.1,n/a)}
  function build(){if(!T)return;clear();st.v==='단지'?site():plan(st.v);const big=st.v==='단지';cam.near=big?5:.5;cam.far=big?900:120;
   const L=scene.userData.sun,k=big?1:.075;big?L.position.set(105,150,62):L.position.set(-95*k,150*k,85*k);const c=L.shadow.camera;c.left=c.bottom=-150*k;c.right=c.top=150*k;c.near=10*k;c.far=420*k;c.updateProjectionMatrix();L.shadow.bias=big?-.0012:-.0006;L.shadow.normalBias=big?.3:.02;
-  vw.hidden=false;fit();cam.updateProjectionMatrix();if(big)paint();draw()}
+  vw.hidden=false;fit();cam.updateProjectionMatrix();if(big)paint();ren.shadowMap.needsUpdate=true;draw()}
  function init(){if(dead||!host.isConnected)return;T=window.THREE;try{ren=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){vw.innerHTML='<p class="note" style="padding:14px">이 기기에서는 3D를 볼 수 없습니다. 타입을 누르면 평면도를 볼 수 있습니다.</p>';T=null;st.flat=true;return}
-  ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;vw.prepend(ren.domElement);
+  ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=T.PCFSoftShadowMap;vw.prepend(ren.domElement);
   scene=new T.Scene;cam=new T.PerspectiveCamera(36,1,1,900);scene.add(new T.HemisphereLight('#ffffff','#a89c84',.5));const sun=new T.DirectionalLight('#fff1d6',.56);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);scene.userData.sun=sun;const f2=new T.DirectionalLight('#eaf1ff',.22);f2.position.set(90,50,-80);scene.add(f2);
   ro=new ResizeObserver(size);ro.observe(vw);build();size();fit();draw()}
  function kill(){if(dead)return;dead=true;if(box.classList.contains('big'))document.body.style.overflow='';cancelAnimationFrame(raf);if(ro)ro.disconnect();removeEventListener('keydown',esc);if(ren){ren.dispose();ren.forceContextLoss()}ren=null;if(live===kill)live=null}
@@ -169,5 +172,5 @@ window.raon3d=function(host){
  ui();say();
  const start=()=>loadT().then(init).catch(()=>{vw.insertAdjacentHTML('beforeend','<p class="note" style="padding:14px">3D를 불러오지 못했습니다. 새로고침해 주세요.</p>')});
  const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();start()}},{rootMargin:'300px'});io.observe(vw)};
-window.raon3d._={LINES,typeOf,price,PLAN,svg,walls};
+window.raon3d._={ground,LINES,typeOf,price,PLAN,svg,walls};
 })();
