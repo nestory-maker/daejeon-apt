@@ -502,8 +502,8 @@ function initNotes(c,d){
  const commit=()=>{n.updated=new Date().toISOString();sum();saveNote(key,n)};
  const hit=x=>S.hl&&x.no&&nz(x.no)===nz(S.hl);
  const psr={};
- if(window.NEARBY)NEARBY($('nbx'),{key:'C|'+g.name+'|'+d.name+'|'+c.name,pos:()=>KM.geo['C|'+g.name+'|'+d.name+'|'+c.name]});
- POIV.key=key;POIV.list=n.poi;POIV.gk='C|'+g.name+'|'+d.name+'|'+c.name;
+ if(window.NEARBY)NEARBY($('nbx'),{key:'C|'+g.name+'|'+d.name+'|'+c.name,pos:()=>KM.geo['C|'+g.name+'|'+d.name+'|'+c.name+(c.kq?'|'+c.kq:'')]});
+ POIV.key=key;POIV.list=n.poi;POIV.gk='C|'+g.name+'|'+d.name+'|'+c.name+(c.kq?'|'+c.kq:'');
  const poiItem=(p,i,C)=>{const ok=!!p.pos,ds=pdist(p),R=psr[p.id];
   return '<div class="pi" data-pi="'+i+'" data-pid="'+esc(p.id)+'"><div class="r1"><select class="pem" data-p="em" aria-label="지도 아이콘">'+C.ems.map(([e,l])=>'<option value="'+e+'"'+((p.em||C.em)===e?' selected':'')+'>'+e+' '+l+'</option>').join('')+'</select><input class="pnm" data-p="name" placeholder="'+esc(C.ph)+'" value="'+esc(p.name)+'"><button type="button" class="px" data-pdel="'+i+'" aria-label="항목 삭제">✕</button></div>'+
   '<div class="r2"><span class="ploc'+(ok?' ok':'')+'">'+(ok?'📍 '+(ds||'위치 지정됨'):'📍 위치 없음')+'</span><button type="button" class="chip" data-ppick="'+i+'">지도에서 찍기</button><button type="button" class="chip" data-pfind="'+i+'">이름으로 찾기</button><button type="button" class="chip" data-pgps="'+i+'">현재 위치</button>'+(ok?'<button type="button" class="chip" data-pshow="'+i+'">지도에서 보기</button><button type="button" class="chip" data-pclr="'+i+'">위치 지우기</button>':'')+'</div>'+
