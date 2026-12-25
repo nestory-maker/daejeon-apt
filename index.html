@@ -172,7 +172,9 @@ main>.card{min-width:0}@media(max-width:860px){main{grid-template-columns:minmax
 <script src="kakao-key.js"></script><script src="nearby.js"></script>
 <script>
 const G=window.G_DATA;
-const MONTHS=[];for(let i=0;i<13;i++){const d=new Date(2025,10+i,1);MONTHS.push(d.getFullYear()*100+d.getMonth()+1)}
+/* 그래프 월: 구마다 실거래 자료의 마지막 달까지 13개월 */
+let MONTHS=[];const MCACHE={};
+function setMonths(g){if(!MCACHE[g.name]){let l=0;g.dongs.forEach(d=>d.cs.forEach(c=>c.t.forEach(t=>{if(+t[0]>l)l=+t[0]})));const y=l?Math.floor(l/1e4):2026,m=l?Math.floor(l/100)%100:11,A=[];for(let i=12;i>=0;i--){const d=new Date(y,m-1-i,1);A.push(d.getFullYear()*100+d.getMonth()+1)}MCACHE[g.name]=A}MONTHS=MCACHE[g.name]}
 const won=m=>{const e=Math.floor(m/1e4),r=Math.round(m%1e4);return e?`${e}억${r?' '+r.toLocaleString():''}`:`${m.toLocaleString()}만`};
 const rowsC=c=>S.m==='전세'?(c.tj||[]):S.m==='월세'?(c.tw||[]):c.t;
 const live=c=>rowsC(c).filter(x=>!x[5]);
@@ -576,7 +578,7 @@ function listTable(head,items,cb){
 const item=(key,label,rows,o={})=>({key,label,n:rows.length,avg:avg(rows),pp:ppy(rows),avgR:avgR(rows),max:rows.length?Math.max(...rows.map(x=>x[2])):0,...o});
 function go(g,d,c){if(d!==S.d||g!==S.g){S.mi=0;S.rd=false;S.zone=null}S.g=g;S.d=d;S.c=c;S.area='all';S.edit=false;S.pick=null;render()}
 function render(){
- const g=G[S.g];
+ const g=G[S.g];setMonths(g);
  $('tabs').innerHTML=G.map((x,i)=>`<button class="tab${i===S.g?' on':''}" data-i="${i}">${x.name}</button>`).join('');
  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i,null,null));
  $('modes').innerHTML=['매매','전세','월세'].map(m=>`<button class="tab${m===S.m?' on':''}" data-m="${m}">${m}</button>`).join('')+(RENT?'':'<span class="note" style="align-self:center">전월세 자료 불러오는 중…</span>');
@@ -823,7 +825,7 @@ body.cxon #cview{display:block}
    </div>
    <div class="card"><h2>예산 근처 단지 · 최근 6개월 실거래</h2>
     <div class="cxf">
-     <div class="cxi"><select id="cx_gu" aria-label="구"><option value="all">서구+유성구</option></select></div>
+     <div class="cxi"><select id="cx_gu" aria-label="구"><option value="all">전체 구</option></select></div>
      <div class="cxi"><select id="cx_ar" aria-label="면적대"><option value="84" selected>84㎡대 (80~90)</option><option value="74">74㎡대 (70~80)</option><option value="59">59㎡대 (55~65)</option><option value="all">전체 면적</option></select></div>
      <div class="cxi"><input id="cx_dong" placeholder="동 이름 (예: 정림, 도마, 도안)" aria-label="동 이름으로 거르기"></div>
     </div>
@@ -861,8 +863,9 @@ q('cx_gu').innerHTML+=GS.map((g,i)=>'<option value="'+i+'">'+esc(g.name)+'</opti
 const wn=v=>{v=Math.round(v);const s=v<0?'-':'';v=Math.abs(v);const e=Math.floor(v/1e4),m=v%1e4;return s+(e?e+'억'+(m?' '+m.toLocaleString():''):m.toLocaleString()+'만')};
 const pmt=(L,r,n)=>r?L*r/(1-(1+r)**-n):L/n,pv=(P,r,n)=>r?P*(1-(1+r)**-n)/r:P*n;
 const tax=p=>{const e=p/1e4,r=e<=6?1:e<=9?e*2/3-3:3;return{a:p*r/100*1.1,f:p*.004}};
-let last=0;GS.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c=>(c.t||[]).forEach(t=>{if(+t[0]>last)last=+t[0]}))));
-const cut=(()=>{const y=Math.floor(last/1e4),m=Math.floor(last/100)%100,d=new Date(y,m-1-6,1);return d.getFullYear()*1e4+(d.getMonth()+1)*100+1})();
+/* 최근 6개월: 구마다 자료의 마지막 달이 달라 따로 계산 */
+const cutOf=g=>{let last=0;g.dongs.forEach(d=>d.cs.forEach(c=>(c.t||[]).forEach(t=>{if(+t[0]>last)last=+t[0]})));const y=Math.floor(last/1e4),m=Math.floor(last/100)%100,d=new Date(y,m-1-6,1);return d.getFullYear()*1e4+(d.getMonth()+1)*100+1};
+const CUT=GS.map(cutOf);
 const band={84:[80,90],74:[70,80],59:[55,65],all:[0,999]};
 function rd(){try{const o=JSON.parse(localStorage.getItem('cx:in')||'{}');IDS.forEach(k=>{const e=q('cx_'+k);if(e&&k in o){if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]}})}catch(e){}}
 function sv(){const o={};IDS.forEach(k=>{const e=q('cx_'+k);o[k]=e.type==='checkbox'?e.checked:e.value});try{localStorage.setItem('cx:in',JSON.stringify(o))}catch(e){}}
@@ -894,10 +897,10 @@ function calc(){
  q('cxL').tBodies[0].innerHTML=LS.length?LS.map((x,i)=>'<tr'+(x.j.short<=0?' class="ok"':'')+'><td data-l="매물">'+(x.ix?'<a data-go="'+x.ix.join(',')+'">'+esc(x.nt.name)+'</a>':esc(x.nt.name))+' <span class="cxh">'+esc(x.nt.dong||'')+(x.l.no?' · '+esc(x.l.no):'')+'</span></td><td data-l="면적·층">'+esc(x.l.a||'-')+'㎡ '+esc(x.l.u||'')+'</td><td class="n" data-l="호가">'+wn(x.p)+'</td><td class="n" data-l="실거래 대비">'+(x.ref?((x.p/x.ref-1)*100>=0?'+':'')+((x.p/x.ref-1)*100).toFixed(1)+'%':'-')+'</td><td class="n" data-l="필요 대출">'+wn(x.j.used)+'</td><td class="n" data-l="월 상환">'+Math.round(x.j.pay)+'만</td><td data-l="판정">'+cell(x.j)+'</td></tr>').join(''):'<tr><td colspan="7" class="cxh cxe">아직 등록된 매매 매물이 없습니다. 매물장에 매매 매물을 등록하거나, 실거래 화면의 임장 노트 "매물 정보"에 호가를 적으면 여기에 뜹니다.</td></tr>';
  /* 단지 후보 */
  const gu=q('cx_gu').value,[a0,a1]=band[q('cx_ar').value],dq=q('cx_dong').value.trim().replace(/동$/,'');
- const C=[];GS.forEach((g,gi)=>{if(gu!=='all'&&+gu!==gi)return;g.dongs.forEach((d,di)=>{if(dq&&!d.name.includes(dq))return;d.cs.forEach((c,ci)=>{const tr=(c.t||[]).filter(t=>!t[5]&&+t[0]>=cut&&t[1]>=a0&&t[1]<a1);if(!tr.length)return;const av=tr.reduce((a,t)=>a+t[2],0)/tr.length;C.push({g,d,c,gi,di,ci,av,k:tr.length,j:R.judge(av)})})})});
+ const C=[];GS.forEach((g,gi)=>{if(gu!=='all'&&+gu!==gi)return;g.dongs.forEach((d,di)=>{if(dq&&!d.name.includes(dq))return;d.cs.forEach((c,ci)=>{const tr=(c.t||[]).filter(t=>!t[5]&&+t[0]>=CUT[gi]&&t[1]>=a0&&t[1]<a1);if(!tr.length)return;const av=tr.reduce((a,t)=>a+t[2],0)/tr.length;C.push({g,d,c,gi,di,ci,av,k:tr.length,j:R.judge(av)})})})});
  const near=C.filter(x=>x.av<=R.max*1.12&&x.av>=R.max*0.6).sort((a,b)=>b.av-a.av).slice(0,40);
  q('cxC').tBodies[0].innerHTML=near.length?near.map(x=>'<tr'+(x.j.short<=0?' class="ok"':'')+'><td data-l="단지"><a data-go="'+x.gi+','+x.di+','+x.ci+'">'+esc(x.c.name)+'</a> <span class="cxh">'+esc(x.d.name)+'</span></td><td class="n" data-l="평균 거래가">'+wn(x.av)+'</td><td class="n" data-l="거래">'+x.k+'건</td><td class="n" data-l="필요 대출">'+wn(x.j.used)+'</td><td class="n" data-l="월 상환">'+Math.round(x.j.pay)+'만</td><td data-l="판정">'+cell(x.j)+'</td></tr>').join(''):'<tr><td colspan="6" class="cxh cxe">조건에 맞는 단지가 없습니다. 면적대나 동 이름을 바꿔 보세요.</td></tr>';
- q('cxCn').textContent='최대 집값의 60~112% 범위 단지만 비싼 순으로 보여 줍니다 ('+near.length+'곳). 기간: '+String(cut).slice(0,4)+'.'+String(cut).slice(4,6)+' 이후 매매, 해제 거래 제외. 단지 이름을 누르면 실거래 화면으로 이동합니다.';
+ q('cxCn').textContent='최대 집값의 60~112% 범위 단지만 비싼 순으로 보여 줍니다 ('+near.length+'곳). 기간: '+GS.map((g,i)=>[g.name,CUT[i],i]).filter(x=>gu==='all'||+gu===x[2]).map(x=>x[0]+' '+String(x[1]).slice(0,4)+'.'+String(x[1]).slice(4,6)).join(', ')+' 이후 매매, 해제 거래 제외. 단지 이름을 누르면 실거래 화면으로 이동합니다.';
  /* 체크 */
  const kid=+q('cx_kid').value,kids=n('kids'),wed=+q('cx_wed').value,home=+q('cx_home').value,T=[];
  if(home===0){if(kid===0)T.push('2세 미만 자녀 → <b>신생아 특별공급</b>, <b>신생아 특례대출</b> 검토');if(wed===7)T.push('혼인 7년 이내 → <b>신혼부부 특별공급</b> 소득·자산 기준 확인');if(kids>=2)T.push('자녀 2명 이상 → <b>다자녀 특별공급</b> 검토');if(q('cx_first').checked)T.push('생애최초 → <b>생애최초 특별공급</b>(1인 가구는 단지별 확인)과 생애최초 대출 우대 확인');T.push('무주택 → 84㎡ 이하 일반공급 <b>추첨제</b> 비율 확인 (라온프라이빗 60%)');if(S.inc<=8500)T.push('소득 8,500만 이하 → 디딤돌·보금자리론 등 <b>정책대출</b> 금리 비교')}
