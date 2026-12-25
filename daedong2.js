@@ -49,7 +49,7 @@ window.daedong2=el=>{
  if(!document.getElementById('ddcss')){const c=document.createElement('style');c.id='ddcss';c.textContent=CSS;document.head.appendChild(c)}
  const V={d:104,t:'',m:1,u:null,p:'59B'};
  const hit=u=>(!V.t||u.t===V.t)&&u.f>=V.m;
- el.innerHTML='<div id="ddm"><div class="sec">남은 세대 찾기</div><div id="dA"></div><div class="sec">평형별 평면도</div><div id="dB"></div></div>';
+ el.innerHTML='<div class="sec">단지 3D 입체도</div><div id="d3h"></div><p class="note">카카오맵의 건물 배치와 LH 조감도·배치도·동호표를 참고해 네스토리가 새로 그린 개략 모형입니다. 층수와 세대 위치는 동호표대로이며, 색·조경·땅 높이는 실제와 다를 수 있습니다. 주변 집은 분위기를 위한 표시입니다. 지형은 공개 고도 자료(SRTM)를 참고했습니다.</p><div id="ddm"><div class="sec">남은 세대 찾기</div><div id="dA"></div><div class="sec">평형별 평면도</div><div id="dB"></div></div>';
  const A=el.querySelector('#dA'),B=el.querySelector('#dB');
  function grid(){
   const g=GRID.find(x=>x[0]===V.d),L=g[1],top=Math.max(...L.map(l=>l[2]+(T[l[0]].d?1:0)));let h=`<table class="dg${L.length>4?' n7':''}"><tr><th class="fl">층</th>${L.map((l,i)=>`<th>${i+1}호<br><span style="font-weight:400;color:var(--mute)">${l[0]}</span></th>`).join('')}</tr>`;
@@ -81,5 +81,6 @@ window.daedong2=el=>{
   else if(D.p){V.p=D.p;dB()}
   else if(D.pl){V.p=D.pl;dB();B.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(D.f){V.t=D.f;V.m=1;jump();dA();A.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'})}};
-dA();dB()}
+dA();dB();
+ const g3=()=>{const h=el.querySelector('#d3h');if(h&&h.isConnected&&window.daedong3d)daedong3d(h,{GRID,T,P,price,won})};if(window.daedong3d)g3();else{const j=document.createElement('script');j.src='daedong3d.js?v=20261225';j.onload=g3;document.head.appendChild(j)}}
 })();
