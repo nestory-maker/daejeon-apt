@@ -168,7 +168,7 @@ main>.card{min-width:0}@media(max-width:860px){main{grid-template-columns:minmax
 <div class="crumb" id="crumb"></div>
 <main><section class="card" id="lsec"><div id="kwrap"><div id="kmap"></div></div><div id="left"></div></section><section class="card" id="right"></section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="data.js"></script>
+<script src="data.js?v=20261225"></script>
 <script src="kakao-key.js"></script><script src="nearby.js"></script>
 <script>
 const G=window.G_DATA;
@@ -681,7 +681,7 @@ function mergeRent(R){const gi={};G.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c
  (R.new||[]).forEach(n=>{const g=G.find(x=>x.name===n.g),d=g&&g.dongs.find(x=>x.name===n.d);if(d&&!gi[n.g+'|'+n.d+'|'+n.n]){const c={name:n.n,label:n.n,x:null,y:null,addr:n.a,t:[],ro:1};d.cs.push(c);gi[n.g+'|'+n.d+'|'+n.n]=c}});
  Object.entries(R.m).forEach(([gu,ds])=>Object.entries(ds).forEach(([dn,cs])=>Object.entries(cs).forEach(([nm,e])=>{const c=gi[gu+'|'+dn+'|'+nm];if(c){c.tj=e.j;c.tw=e.w}})));
  G.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c=>{c.tj=c.tj||[];c.tw=c.tw||[]})))}
-async function loadRent(){try{const r=await fetch('rent.json');RENT=await r.json();mergeRent(RENT)}catch(e){RENT={m:{},new:[]};G.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c=>{c.tj=[];c.tw=[]})))}
+async function loadRent(){try{const r=await fetch('rent.json?v=20261225');RENT=await r.json();mergeRent(RENT)}catch(e){RENT={m:{},new:[]};G.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c=>{c.tj=[];c.tw=[]})))}
  const a=document.activeElement;if(!a||!a.closest||!a.closest('#nt'))render();if(!S.hashDone)S.hashDone=applyHash()}
 setupSearch();
 S.hashDone=applyHash();
