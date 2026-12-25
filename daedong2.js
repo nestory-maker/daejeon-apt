@@ -82,5 +82,5 @@ window.daedong2=el=>{
   else if(D.pl){V.p=D.pl;dB();B.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(D.f){V.t=D.f;V.m=1;jump();dA();A.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'})}};
 dA();dB();
- const g3=()=>{const h=el.querySelector('#d3h');if(h&&h.isConnected&&window.daedong3d)daedong3d(h,{GRID,T,P,price,won})};if(window.daedong3d)g3();else{const j=document.createElement('script');j.src='daedong3d.js?v=20261225';j.onload=g3;document.head.appendChild(j)}}
+ const g3=()=>{const h=el.querySelector('#d3h');if(h&&h.isConnected&&window.daedong3d)daedong3d(h,{GRID,T,P,price,won})};if(window.daedong3d)g3();else{const j=document.createElement('script');j.src='daedong3d.js?v=20261225h';j.onload=g3;document.head.appendChild(j)}}
 })();
