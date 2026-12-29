@@ -91,6 +91,21 @@ body.guest .internal,body.guest .internal-box{display:none}
 .mlist{display:grid;gap:8px}.mrow{font:inherit;color:inherit;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;cursor:pointer;display:grid;gap:2px;width:100%}.mrow:hover{border-color:var(--tan)}.mrow .tags{margin-top:4px}
 #rBody h4{margin:18px 0 8px;font-size:14px;color:var(--tand)}#rBody details{margin-top:12px;font-size:13px}
 </style>
+<style>
+/* 기기별 화면 맞춤 */
+@media(max-width:699px){
+.wrap{padding:14px 12px 48px}
+header{gap:8px;padding:12px 0 14px}
+.logo{width:64px}
+header .logo+div{flex:1 1 0;min-width:0}
+header h1{font-size:21px}
+header .sp{flex:0 0 100%}
+.stats{gap:8px;margin:14px 0}.stat{padding:10px 12px}.stat b{font-size:22px}
+}
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px}}
+@media(min-width:1100px){.wrap{max-width:1800px;padding-left:32px;padding-right:32px}}
+@media(min-width:2200px){.wrap{max-width:2200px}}
+</style>
 </head>
 <body>
 <div class="wrap">
