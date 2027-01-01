@@ -722,7 +722,7 @@ function mergeRent(R){const gi={};G.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c
  (R.new||[]).forEach(n=>{const g=G.find(x=>x.name===n.g),d=g&&g.dongs.find(x=>x.name===n.d);if(d&&!gi[n.g+'|'+n.d+'|'+n.n]){const c={name:n.n,label:n.n,x:null,y:null,addr:n.a,t:[],ro:1};d.cs.push(c);gi[n.g+'|'+n.d+'|'+n.n]=c}});
  Object.entries(R.m).forEach(([gu,ds])=>Object.entries(ds).forEach(([dn,cs])=>Object.entries(cs).forEach(([nm,e])=>{const c=gi[gu+'|'+dn+'|'+nm];if(c){c.tj=e.j;c.tw=e.w}})));
  G.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c=>{c.tj=c.tj||[];c.tw=c.tw||[]})))}
-async function loadRent(){try{const r=await fetch('rent.json?v=202701011405');RENT=await r.json();mergeRent(RENT)}catch(e){RENT={m:{},new:[]};G.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c=>{c.tj=[];c.tw=[]})))}
+async function loadRent(){try{const r=await fetch('rent.json?v=202701011410');RENT=await r.json();mergeRent(RENT)}catch(e){RENT={m:{},new:[]};G.forEach(g=>g.dongs.forEach(d=>d.cs.forEach(c=>{c.tj=[];c.tw=[]})))}
  const a=document.activeElement;if(!a||!a.closest||!a.closest('#nt'))render();if(!S.hashDone)S.hashDone=applyHash()}
 setupSearch();
 S.hashDone=applyHash();
