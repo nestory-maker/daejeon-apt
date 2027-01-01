@@ -8,7 +8,7 @@ css.textContent='header .slogan{margin:2px 0 4px;font-family:"Noto Serif KR",Geo
 +'.nmb:focus-visible,.nm a:focus-visible,.nmp a:focus-visible{outline:2px solid #7A6845;outline-offset:2px}.nmbar{display:flex;align-items:center;gap:8px}.nmbar .nm{margin:0}.nmbar .nmw{align-self:flex-start}@media(max-width:520px){.nm a{flex:1 1 30%;min-width:0;padding:8px 2px;white-space:nowrap;font-size:15px}.nmbar .nm{flex:1}}';
 document.head.appendChild(css);
 const tabs=document.createElement('nav');tabs.className='nm';tabs.setAttribute('aria-label','실거래 종류');
-tabs.innerHTML='<a href="./" data-p="apt">아파트</a><a href="officetel.html" data-p="officetel">오피스텔</a><a href="villa.html" data-p="villa">연립/다세대</a><a href="dagagu.html" data-p="dagagu">단독/다가구</a><a href="sangga.html" data-p="sangga">상가</a>';
+tabs.innerHTML='<a href="./" data-p="apt">아파트</a><a href="bunyang.html" data-p="bunyang">분양/입주권</a><a href="officetel.html" data-p="officetel">오피스텔</a><a href="villa.html" data-p="villa">연립/다세대</a><a href="dagagu.html" data-p="dagagu">단독/다가구</a><a href="sangga.html" data-p="sangga">상가</a>';
 const w=document.createElement('div');w.className='nmw';
 w.innerHTML='<button type="button" class="nmb" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nmp"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5.5h16M3 11h16M3 16.5h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><nav class="nmp" id="nmp" aria-label="메뉴" hidden><a href="maemul.html" data-p="maemul">매물장</a><a href="jeopsu.html" target="_blank" rel="noopener">손님 접수·의뢰 ↗</a><a href="./#calc" data-p="calc">상담 계산기</a></nav>';
 const b=w.querySelector('button'),p=w.querySelector('.nmp');
