@@ -84,7 +84,7 @@ const K=['gu','dong','bl','lot','road','zone','use','area','land','price','fl','
 const R=D.rows.map(r=>Object.fromEntries(K.map((k,i)=>[k,r[i]])));
 const UG={상가:['제1종근린생활','제2종근린생활','판매'],업무:['업무'],숙박:['숙박'],기타:['교육연구','기타']};
 const FG={전체:()=>1,'지하':r=>r.fl<0&&r.fl!=null,'1층':r=>r.fl===1,'2층':r=>r.fl===2,'3층 이상':r=>r.fl>=3,'층 미표시':r=>r.fl==null};
-const GUS=['서구','유성구','동구'].filter(g=>R.some(r=>r.gu===g)),upto=()=>(D.tos||{})[S.gu]||D.to;
+const GUS=['서구','유성구','동구','중구','대덕구'].filter(g=>R.some(r=>r.gu===g)),upto=()=>(D.tos||{})[S.gu]||D.to,fr=()=>(D.froms||{})[S.gu]||D.from;
 const S={gu:'서구',bl:0,use:'상가',fl:'전체',dong:null,lot:null};
 const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return e?e.toLocaleString()+'억'+(r?' '+r.toLocaleString():''):r.toLocaleString()+'만'};
 const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
@@ -160,12 +160,12 @@ function draw(){
  const P=s.v.map(r=>r.price);
  o+='<div class="kpis">'+[[s.n+'건','거래 건수'],[w(s.u),'3.3㎡당 중간값'],[w(s.p),'중간 거래가'],[P.length?won(Math.max(...P)):'-','최고가']].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('')+'</div>'
  +'<p class="note">3.3㎡당 가격은 '+(S.bl?'건물 연면적':'전용면적')+' 기준입니다. 해제 거래('+cn+'건)와 지분 거래('+sh+'건)는 가격 계산에서 뺐습니다.'+(s.v.length<5?' 거래가 적어 시세로 보기 어렵습니다.':'')+'</p>';
- const M=[];for(let y=+D.from.slice(0,4),m=+D.from.slice(5,7),e=+upto().slice(0,4)*100+ +upto().slice(5,7);y*100+m<=e;m===12?(y++,m=1):m++)M.push(y*100+m);
+ const M=[];for(let y=+fr().slice(0,4),m=+fr().slice(5,7),e=+upto().slice(0,4)*100+ +upto().slice(5,7);y*100+m<=e;m===12?(y++,m=1):m++)M.push(y*100+m);
  const C=M.map(m=>cur.filter(r=>ok(r)&&Math.floor(r.date/100)===m).length),mx=Math.max(1,...C);
- o+='<div class="sec">월별 거래 건수</div><div class="bars" role="img" aria-label="월별 거래 건수: '+M.map((m,i)=>m%100+'월 '+C[i]+'건').join(', ')+'">'+M.map((m,i)=>'<div>'+(C[i]||'')+'<i style="height:'+C[i]/mx*100+'px"></i>'+m%100+'<span class="mo">월</span></div>').join('')+'</div><p class="note">첫 달과 마지막 달은 한 달 전체가 아닙니다.</p>';
+ o+='<div class="sec">월별 거래 건수</div><div class="bars"'+(M.length>14?' style="overflow-x:auto;height:170px"':'')+' role="img" aria-label="월별 거래 건수: '+M.map((m,i)=>m%100+'월 '+C[i]+'건').join(', ')+'">'+M.map((m,i)=>'<div'+(M.length>14?' style="min-width:34px"':'')+'>'+(C[i]||'')+'<i style="height:'+C[i]/mx*100+'px"></i>'+(M.length>14&&(!i||m%100===1)?String(m).slice(2,4)+'.':'')+m%100+'<span class="mo">월</span></div>').join('')+'</div><p class="note">첫 달과 마지막 달은 한 달 전체가 아닙니다.</p>';
  if(!S.bl&&S.fl==='전체'){const F=Object.keys(FG).slice(1).map(f=>[f,st(cur.filter(FG[f]))]).filter(x=>x[1].n);o+='<div class="sec">층별 가격</div><div class="tw"><table><tr><th>층</th><th>건수</th><th>'+uH+'</th><th>중간 거래가</th></tr>'+F.map(([f,x])=>'<tr><td>'+f+'</td><td>'+x.n+'</td><td>'+w(x.u)+'</td><td>'+w(x.p)+'</td></tr>').join('')+'</table></div>'}
  o+='<div class="sec">거래 내역'+(cn?' <span style="font-weight:400;color:var(--mute)">(취소선: 해제 '+cn+'건)</span>':'')+'</div><div class="tw tall"><table><tr><th>계약일 · 위치</th>'+(S.bl?'':'<th>층</th>')+'<th>거래금액</th><th>'+uH+'</th><th>'+(S.bl?'연면적':'전용')+'㎡</th>'+(S.bl?'<th>대지㎡</th>':'')+'<th>용도</th><th>건축</th><th>형태</th></tr>'
- +cur.map(r=>{const d=String(r.date);return '<tr'+(r.cx?' class="c"':'')+'><td>'+d.slice(2,4)+'.'+d.slice(4,6)+'.'+d.slice(6)+(r.share?'<span class="bd">지분</span>':'')+'<small>'+esc(r.dong+' '+r.lot+(r.road?' · '+r.road:''))+'</small></td>'+(S.bl?'':'<td>'+(r.fl==null?'-':r.fl<0?'지하'+-r.fl:r.fl)+'</td>')+'<td>'+won(r.price)+'</td><td>'+won(pp(r))+'</td><td>'+r.area+'</td>'+(S.bl?'<td>'+(r.land==null?'-':r.land)+'</td>':'')+'<td>'+esc(r.use.replace('제1종근린생활','1종근생').replace('제2종근린생활','2종근생'))+'<small>'+esc(r.zone)+'</small></td><td>'+(r.yr||'-')+'</td><td>'+esc(r.tr)+'</td></tr>'}).join('')+'</table></div><p class="note">자료: 국토교통부 실거래가 공개시스템 상업업무용 매매, 계약일 '+D.from+' ~ '+upto()+'. 참고용 자료이며 법적 효력이 없습니다. 신고·해제에 따라 내용이 바뀔 수 있습니다.</p>';
+ +cur.map(r=>{const d=String(r.date);return '<tr'+(r.cx?' class="c"':'')+'><td>'+d.slice(2,4)+'.'+d.slice(4,6)+'.'+d.slice(6)+(r.share?'<span class="bd">지분</span>':'')+'<small>'+esc(r.dong+' '+r.lot+(r.road?' · '+r.road:''))+'</small></td>'+(S.bl?'':'<td>'+(r.fl==null?'-':r.fl<0?'지하'+-r.fl:r.fl)+'</td>')+'<td>'+won(r.price)+'</td><td>'+won(pp(r))+'</td><td>'+r.area+'</td>'+(S.bl?'<td>'+(r.land==null?'-':r.land)+'</td>':'')+'<td>'+esc(r.use.replace('제1종근린생활','1종근생').replace('제2종근린생활','2종근생'))+'<small>'+esc(r.zone)+'</small></td><td>'+(r.yr||'-')+'</td><td>'+esc(r.tr)+'</td></tr>'}).join('')+'</table></div><p class="note">자료: 국토교통부 실거래가 공개시스템 상업업무용 매매, 계약일 '+fr()+' ~ '+upto()+'. 참고용 자료이며 법적 효력이 없습니다. 신고·해제에 따라 내용이 바뀔 수 있습니다.</p>';
  $('right').innerHTML=o;if(nbo&&window.NEARBY)NEARBY($('nbx'),nbo)}
 draw();
 })();
